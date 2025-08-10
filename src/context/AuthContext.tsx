@@ -79,7 +79,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (credentials: LoginCredentials): Promise<void> => {
     try {
       setIsLoading(true);
-      const userData = await authService.login(credentials);
+      await authService.login(credentials);
+      // After successful login, fetch the complete user profile
+      const userData = await authService.getProfile();
       setUser(userData);
       setIsAuthenticated(true);
     } catch (error) {
@@ -92,7 +94,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (data: RegisterData): Promise<void> => {
     try {
       setIsLoading(true);
-      const userData = await authService.register(data);
+      await authService.register(data);
+      // After successful registration, fetch the complete user profile
+      const userData = await authService.getProfile();
       setUser(userData);
       setIsAuthenticated(true);
     } catch (error) {

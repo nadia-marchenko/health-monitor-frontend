@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import {
   Box,
   Card,
@@ -17,7 +17,6 @@ import { RegisterData, ApiError } from '../../types/auth';
 import { colors } from '../../config/colors';
 
 export const SignUp: React.FC = () => {
-  const navigate = useNavigate();
   const { register, isLoading } = useAuth();
 
   const [formData, setFormData] = useState<RegisterData>({

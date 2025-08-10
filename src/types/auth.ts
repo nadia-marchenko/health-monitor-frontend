@@ -4,8 +4,8 @@ export interface User {
   email: string;
   first_name: string;
   last_name: string;
-  date_joined: string;
-  is_active: boolean;
+  created_at: string;
+  is_email_verified: boolean;
 }
 
 export interface LoginCredentials {
