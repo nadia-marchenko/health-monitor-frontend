@@ -6,18 +6,54 @@ import {
   Card,
   CardContent,
   Grid,
+  CardActionArea,
 } from '@mui/material';
+import {
+  CloudUpload,
+  Assessment,
+  Timeline,
+  AccountCircle,
+} from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Header } from './ui/Header';
 import { colors } from '../config/colors';
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const features = [
+    {
+      title: 'Upload Health Documents',
+      description: 'Upload PDF files or images of your lab results and let AI extract the data',
+      icon: <CloudUpload sx={{ fontSize: 40, color: colors.primary }} />,
+      path: '/upload',
+    },
+    {
+      title: 'View All Results',
+      description: 'Browse all your health analysis results with filtering and search',
+      icon: <Assessment sx={{ fontSize: 40, color: colors.primary }} />,
+      path: '/all-results',
+    },
+    {
+      title: 'Analysis History',
+      description: 'Track trends and view historical data for specific health metrics',
+      icon: <Timeline sx={{ fontSize: 40, color: colors.primary }} />,
+      path: '/analysis-history',
+    },
+    {
+      title: 'Profile & Settings',
+      description: 'Manage your account, update personal information, and change password',
+      icon: <AccountCircle sx={{ fontSize: 40, color: colors.primary }} />,
+      path: '/profile',
+    },
+  ];
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
       <Header />
-      
+
       <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
         <Typography
           variant="h4"
@@ -38,58 +74,107 @@ export const Dashboard: React.FC = () => {
             color: colors.muted,
           }}
         >
-          Your comprehensive health monitoring dashboard. Track your health metrics, upload data, and manage your profile all in one place.
+          Your comprehensive health monitoring dashboard. Upload lab results, track trends, and manage your health data with AI-powered analysis.
         </Typography>
 
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={6}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" sx={{ mb: 2, color: colors.primary }}>
-                  Quick Overview
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Welcome back, {user?.first_name}! This is your health monitoring dashboard where you can:
-                </Typography>
-                <Box component="ul" sx={{ mt: 2, pl: 2 }}>
-                  <Typography component="li" variant="body2" color="text.secondary">
-                    Upload and track your health data
-                  </Typography>
-                  <Typography component="li" variant="body2" color="text.secondary">
-                    View your health metrics and trends
-                  </Typography>
-                  <Typography component="li" variant="body2" color="text.secondary">
-                    Manage your profile and settings
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
+        {/* Welcome Message */}
+        <Card sx={{ mb: 4, background: `linear-gradient(135deg, ${colors.primary}10, ${colors.accent}20)` }}>
+          <CardContent>
+            <Typography variant="h5" sx={{ mb: 2, color: colors.primary, fontWeight: 600 }}>
+              Welcome back, {user?.first_name}!
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              Your AI-powered health analysis platform is ready to help you track and understand your health data.
+              Upload lab results, monitor trends, and gain insights into your wellness journey.
+            </Typography>
+          </CardContent>
+        </Card>
 
-          <Grid item xs={12} md={6}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" sx={{ mb: 2, color: colors.primary }}>
-                  Getting Started
+        {/* Feature Cards */}
+        <Grid container spacing={3}>
+          {features.map((feature, index) => (
+            <Grid item xs={12} sm={6} md={6} lg={3} key={index}>
+              <Card
+                sx={{
+                  height: '100%',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: `0 8px 25px ${colors.primary}20`,
+                  }
+                }}
+              >
+                <CardActionArea
+                  onClick={() => navigate(feature.path)}
+                  sx={{ height: '100%', p: 3 }}
+                >
+                  <Box sx={{ textAlign: 'center', mb: 2 }}>
+                    {feature.icon}
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      mb: 2,
+                      color: colors.typography,
+                      fontWeight: 600,
+                      textAlign: 'center'
+                    }}
+                  >
+                    {feature.title}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ textAlign: 'center' }}
+                  >
+                    {feature.description}
+                  </Typography>
+                </CardActionArea>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Quick Stats or Recent Activity could go here */}
+        <Card sx={{ mt: 4 }}>
+          <CardContent>
+            <Typography variant="h6" sx={{ mb: 2, color: colors.primary }}>
+              Getting Started
+            </Typography>
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={6}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  <strong>Step 1:</strong> Upload your health documents (lab results, medical reports) using the Upload page
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  <strong>Step 2:</strong> Our AI will automatically extract and parse health metrics from your documents
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  To start monitoring your health:
+                  <strong>Step 3:</strong> Review, edit if needed, and save your health data to start tracking trends
                 </Typography>
-                <Box component="ul" sx={{ mt: 2, pl: 2 }}>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  <strong>Supported Analysis Types:</strong>
+                </Typography>
+                <Box component="ul" sx={{ pl: 2 }}>
                   <Typography component="li" variant="body2" color="text.secondary">
-                    Navigate to the Upload Data page to add your health information
+                    Vitamins (D, B12, etc.)
                   </Typography>
                   <Typography component="li" variant="body2" color="text.secondary">
-                    Visit your Profile to update personal information
+                    Thyroid hormones (TSH, T3, T4)
                   </Typography>
                   <Typography component="li" variant="body2" color="text.secondary">
-                    Check back regularly to track your progress
+                    Blood markers (Iron, Zinc, Glucose)
+                  </Typography>
+                  <Typography component="li" variant="body2" color="text.secondary">
+                    And many more lab values
                   </Typography>
                 </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
       </Container>
     </Box>
   );

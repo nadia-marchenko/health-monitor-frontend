@@ -12,4 +12,12 @@ export const API_ENDPOINTS = {
     CSRF: '/api/auth/csrf/',
     HEALTH: '/api/auth/health/',
   },
+  HEALTH_ANALYSIS: {
+    UPLOAD: '/api/health-analysis/upload/',
+    TYPES: '/api/health-analysis/types/',
+    RESULTS: '/api/health-analysis/results/',
+    DOCUMENTS: '/api/health-analysis/documents/',
+    HISTORY: '/api/health-analysis/history/',
+    HEALTH: '/api/health-analysis/health/',
+  },
 } as const;

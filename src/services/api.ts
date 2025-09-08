@@ -12,6 +12,11 @@ export const api = axios.create({
 // Request interceptor
 api.interceptors.request.use(
   config => {
+    // If the data is FormData, remove the default Content-Type header
+    // to let the browser set it automatically with the proper boundary
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
     return config;
   },
   error => {

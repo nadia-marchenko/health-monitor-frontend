@@ -1,0 +1,104 @@
+import { api } from './api';
+import { API_BASE_URL } from '../config/api';
+import {
+  UploadResponse,
+  SimpleUploadResponse,
+  SaveAnalysisRequest,
+  SaveAnalysisResponse,
+  AnalysisTypesResponse,
+  AnalysisResultsResponse,
+  DocumentsResponse,
+  AnalysisHistory,
+  HealthAnalysisFilters,
+  HealthDocument,
+} from '../types/health';
+
+const HEALTH_ANALYSIS_BASE_URL = '/api/health-analysis';
+
+export const healthService = {
+  // Step 1: Upload and parse document (don't save to DB yet)
+  uploadDocument: async (file: File): Promise<UploadResponse> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/upload/`, formData);
+    return response.data;
+  },
+
+  // Simple upload that returns the document with direct file_url
+  uploadSimpleDocument: async (file: File): Promise<SimpleUploadResponse> => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/upload-simple/`, formData);
+    return response.data;
+  },
+
+  // Step 2: Save verified analysis results to database
+  saveAnalysis: async (data: SaveAnalysisRequest): Promise<SaveAnalysisResponse> => {
+    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/save-analysis/`, data);
+    return response.data;
+  },
+
+  // Get document for iframe viewing
+  getDocumentUrl: (documentId: number): string => {
+    // Use the correct endpoint pattern as specified in the integration guide
+    const url = `${API_BASE_URL}/api/health-analysis/document/${documentId}/`;
+    console.log('Generated document URL:', url);
+    return url;
+  },
+
+  // Get document status update
+  getDocumentStatus: async (documentId: number): Promise<HealthDocument> => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/documents/${documentId}/status/`);
+    return response.data;
+  },
+
+  // Get all available analysis types
+  getAnalysisTypes: async (): Promise<AnalysisTypesResponse> => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/types/`);
+    return response.data;
+  },
+
+  // Get user's analysis results with optional filtering
+  getAnalysisResults: async (filters: HealthAnalysisFilters = {}): Promise<AnalysisResultsResponse> => {
+    const params = new URLSearchParams();
+    
+    if (filters.analysis_type) {
+      params.append('analysis_type', filters.analysis_type.toString());
+    }
+    if (filters.status) {
+      params.append('status', filters.status);
+    }
+    if (filters.limit) {
+      params.append('limit', filters.limit.toString());
+    }
+
+    const url = `${HEALTH_ANALYSIS_BASE_URL}/results/${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await api.get(url);
+    return response.data;
+  },
+
+  // Get user's uploaded documents
+  getDocuments: async (): Promise<DocumentsResponse> => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/documents/`);
+    return response.data;
+  },
+
+  // Get analysis history for a specific type
+  getAnalysisHistory: async (analysisTypeId: number): Promise<AnalysisHistory> => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/history/${analysisTypeId}/`);
+    return response.data;
+  },
+
+  // Health check for the service
+  healthCheck: async (): Promise<{ 
+    status: string; 
+    service: string; 
+    message: string; 
+    features: Record<string, any> 
+  }> => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/health/`);
+    return response.data;
+  },
+};

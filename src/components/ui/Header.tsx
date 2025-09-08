@@ -76,6 +76,36 @@ export const Header: React.FC = () => {
           </Button>
           <Button
             color="inherit"
+            onClick={() => navigate('/upload')}
+            sx={{
+              color: location.pathname === '/upload' ? colors.primary : colors.typography,
+              fontWeight: location.pathname === '/upload' ? 600 : 400,
+            }}
+          >
+            Upload
+          </Button>
+          <Button
+            color="inherit"
+            onClick={() => navigate('/all-results')}
+            sx={{
+              color: location.pathname === '/all-results' ? colors.primary : colors.typography,
+              fontWeight: location.pathname === '/all-results' ? 600 : 400,
+            }}
+          >
+            All Results
+          </Button>
+          <Button
+            color="inherit"
+            onClick={() => navigate('/analysis-history')}
+            sx={{
+              color: location.pathname === '/analysis-history' ? colors.primary : colors.typography,
+              fontWeight: location.pathname === '/analysis-history' ? 600 : 400,
+            }}
+          >
+            History
+          </Button>
+          <Button
+            color="inherit"
             onClick={() => navigate('/profile')}
             sx={{
               color: location.pathname === '/profile' ? colors.primary : colors.typography,
@@ -83,16 +113,6 @@ export const Header: React.FC = () => {
             }}
           >
             Profile
-          </Button>
-          <Button
-            color="inherit"
-            onClick={() => navigate('/upload')}
-            sx={{
-              color: location.pathname === '/upload' ? colors.primary : colors.typography,
-              fontWeight: location.pathname === '/upload' ? 600 : 400,
-            }}
-          >
-            Upload Data
           </Button>
         </Box>
 
