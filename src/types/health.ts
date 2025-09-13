@@ -160,3 +160,38 @@ export interface ParsedAnalysisData {
   verification_status: 'pending' | 'needs_review' | 'verified';
   analysis_type_id?: number;
 }
+
+// Manual Analysis Entry Types
+export interface ManualAnalysisRequest {
+  analysis_name: string;
+  value: number;
+  unit: string;
+  reference_range?: string;
+  test_date?: string;
+  analysis_type_id?: number;
+  notes?: string;
+}
+
+export interface ManualAnalysisResponse {
+  message: string;
+  analysis_result: AnalysisResult;
+  analysis_type_matched: boolean;
+  analysis_type?: AnalysisType;
+}
+
+export interface AnalysisTypeSuggestion {
+  id: number;
+  name: string;
+  common_names: string[];
+  standard_unit: string;
+  reference_range_min: number;
+  reference_range_max: number;
+  description: string;
+  match_score: number;
+}
+
+export interface AnalysisTypeSuggestionsResponse {
+  suggestions: AnalysisTypeSuggestion[];
+  query: string;
+  total: number;
+}

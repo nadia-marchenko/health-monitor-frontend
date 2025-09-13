@@ -86,6 +86,16 @@ export const Header: React.FC = () => {
           </Button>
           <Button
             color="inherit"
+            onClick={() => navigate('/add-analysis')}
+            sx={{
+              color: location.pathname === '/add-analysis' ? colors.primary : colors.typography,
+              fontWeight: location.pathname === '/add-analysis' ? 600 : 400,
+            }}
+          >
+            Add Analysis
+          </Button>
+          <Button
+            color="inherit"
             onClick={() => navigate('/all-results')}
             sx={{
               color: location.pathname === '/all-results' ? colors.primary : colors.typography,

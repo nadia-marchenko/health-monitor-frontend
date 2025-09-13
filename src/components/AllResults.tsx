@@ -6,33 +6,35 @@ import {
   Card,
   CardContent,
   Grid,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Chip,
   Alert,
   TextField,
   InputAdornment,
   IconButton,
-  Collapse,
-  Divider,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Chip,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from '@mui/material';
-import { 
+import {
   Search,
-  ExpandMore,
-  ExpandLess,
-  CheckCircle,
-  Warning,
-  Schedule,
-  Description,
-  Psychology,
+  FilterList,
+  ViewList,
+  ViewModule,
 } from '@mui/icons-material';
 import { Header } from './ui/Header';
 import { Loading } from './ui/Loading';
+import { HealthChart } from './charts/HealthChart';
+import { ResultCard } from './ResultCard';
+import { FiltersModal } from './FiltersModal';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
-import { AnalysisType, AnalysisResult, HealthAnalysisFilters } from '../types/health';
+import { AnalysisType, AnalysisResult, HealthAnalysisFilters, AnalysisHistory } from '../types/health';
 
 export const AllResults: React.FC = () => {
   const [analysisTypes, setAnalysisTypes] = useState<AnalysisType[]>([]);
@@ -40,7 +42,12 @@ export const AllResults: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>('');
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
-  
+
+  // Chart state
+  const [chartOpen, setChartOpen] = useState(false);
+  const [chartData, setChartData] = useState<AnalysisHistory | null>(null);
+  const [chartLoading, setChartLoading] = useState(false);
+
   // Filters
   const [filters, setFilters] = useState<HealthAnalysisFilters>({
     analysis_type: undefined,
@@ -48,6 +55,12 @@ export const AllResults: React.FC = () => {
     limit: 50,
   });
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Layout toggle state
+  const [isTwoColumnLayout, setIsTwoColumnLayout] = useState(false);
+
+  // Filters modal state
+  const [filtersModalOpen, setFiltersModalOpen] = useState(false);
 
   const loadAnalysisTypes = async () => {
     try {
@@ -61,7 +74,7 @@ export const AllResults: React.FC = () => {
   const loadResults = useCallback(async () => {
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await healthService.getAnalysisResults(filters);
       setResults(response.analysis_results);
@@ -84,45 +97,12 @@ export const AllResults: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'verified':
-        return <CheckCircle sx={{ color: colors.success, fontSize: 20 }} />;
-      case 'needs_review':
-        return <Warning sx={{ color: colors.warning, fontSize: 20 }} />;
-      case 'pending':
-        return <Schedule sx={{ color: colors.gray[500], fontSize: 20 }} />;
-      default:
-        return <Schedule sx={{ color: colors.gray[500], fontSize: 20 }} />;
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'verified':
-        return colors.success;
-      case 'needs_review':
-        return colors.warning;
-      case 'pending':
-        return colors.gray[500];
-      default:
-        return colors.gray[500];
-    }
-  };
-
-  const getConfidenceColor = (score?: number) => {
-    if (!score) return colors.gray[400];
-    if (score >= 0.8) return colors.success;
-    if (score >= 0.6) return colors.warning;
-    return colors.error;
-  };
-
-  const isWithinReferenceRange = (result: AnalysisResult) => {
-    const analysisType = analysisTypes.find(type => type.id === result.analysis_type_details.id);
-    if (!analysisType) return null;
-    
-    return result.value >= analysisType.reference_range_min && 
-           result.value <= analysisType.reference_range_max;
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (filters.analysis_type) count++;
+    if (filters.status) count++;
+    if (filters.limit !== 50) count++;
+    return count;
   };
 
   const toggleExpanded = (id: number) => {
@@ -135,8 +115,28 @@ export const AllResults: React.FC = () => {
     setExpandedItems(newExpanded);
   };
 
-  const filteredResults = results.filter(result => 
-    searchTerm === '' || 
+  const handleOpenChart = async (analysisTypeId: number) => {
+    setChartLoading(true);
+    setChartOpen(true);
+
+    try {
+      const historyData = await healthService.getAnalysisHistory(analysisTypeId);
+      setChartData(historyData);
+    } catch (error) {
+      console.error('Failed to load chart data:', error);
+      setError('Failed to load chart data');
+    } finally {
+      setChartLoading(false);
+    }
+  };
+
+  const handleCloseChart = () => {
+    setChartOpen(false);
+    setChartData(null);
+  };
+
+  const filteredResults = results.filter(result =>
+    searchTerm === '' ||
     result.analysis_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.analysis_type_details.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -153,7 +153,7 @@ export const AllResults: React.FC = () => {
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
       <Header />
-      
+
       <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
         <Typography
           variant="h4"
@@ -183,11 +183,11 @@ export const AllResults: React.FC = () => {
           </Alert>
         )}
 
-        {/* Filters */}
+        {/* Search and Controls */}
         <Card sx={{ mb: 3 }}>
           <CardContent>
             <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid item xs={12} sm={6} md={4}>
                 <TextField
                   fullWidth
                   placeholder="Search analyses..."
@@ -202,65 +202,101 @@ export const AllResults: React.FC = () => {
                   }}
                 />
               </Grid>
-              
-              <Grid item xs={12} sm={6} md={3}>
-                <FormControl fullWidth>
-                  <InputLabel>Analysis Type</InputLabel>
-                  <Select
-                    value={filters.analysis_type || ''}
-                    label="Analysis Type"
-                    onChange={(e) => setFilters(prev => ({ 
-                      ...prev, 
-                      analysis_type: e.target.value ? Number(e.target.value) : undefined 
-                    }))}
+
+              <Grid item xs={12} sm={6} md={4}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<FilterList />}
+                    onClick={() => setFiltersModalOpen(true)}
+                    sx={{
+                      borderColor: colors.gray[300],
+                      color: colors.typography,
+                      '&:hover': {
+                        borderColor: colors.primary,
+                        backgroundColor: `${colors.primary}10`,
+                      }
+                    }}
                   >
-                    <MenuItem value="">All Types</MenuItem>
-                    {analysisTypes.map((type) => (
-                      <MenuItem key={type.id} value={type.id}>
-                        {type.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                    Filters
+                    {getActiveFiltersCount() > 0 && (
+                      <Chip
+                        label={getActiveFiltersCount()}
+                        size="small"
+                        sx={{
+                          ml: 1,
+                          backgroundColor: colors.primary,
+                          color: 'white',
+                          fontSize: '0.75rem',
+                          height: 20,
+                          minWidth: 20,
+                        }}
+                      />
+                    )}
+                  </Button>
+                </Box>
               </Grid>
-              
-              <Grid item xs={12} sm={6} md={3}>
-                <FormControl fullWidth>
-                  <InputLabel>Status</InputLabel>
-                  <Select
-                    value={filters.status || ''}
-                    label="Status"
-                    onChange={(e) => setFilters(prev => ({ 
-                      ...prev, 
-                      status: e.target.value as any || undefined 
-                    }))}
+
+              <Grid item xs={12} sm={6} md={4}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Typography variant="body1" sx={{ color: colors.muted }}>
+                    {filteredResults.length} results
+                  </Typography>
+                  <IconButton
+                    onClick={() => setIsTwoColumnLayout(!isTwoColumnLayout)}
+                    sx={{
+                      color: isTwoColumnLayout ? colors.primary : colors.gray[500],
+                      backgroundColor: isTwoColumnLayout ? `${colors.primary}10` : 'transparent',
+                      '&:hover': {
+                        backgroundColor: `${colors.primary}20`,
+                      }
+                    }}
+                    title={isTwoColumnLayout ? 'Switch to single column layout' : 'Switch to two column layout'}
                   >
-                    <MenuItem value="">All Statuses</MenuItem>
-                    <MenuItem value="verified">Verified</MenuItem>
-                    <MenuItem value="needs_review">Needs Review</MenuItem>
-                    <MenuItem value="pending">Pending</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
-              
-              <Grid item xs={12} sm={6} md={3}>
-                <FormControl fullWidth>
-                  <InputLabel>Results per page</InputLabel>
-                  <Select
-                    value={filters.limit || 50}
-                    label="Results per page"
-                    onChange={(e) => setFilters(prev => ({ 
-                      ...prev, 
-                      limit: Number(e.target.value) 
-                    }))}
-                  >
-                    <MenuItem value={25}>25</MenuItem>
-                    <MenuItem value={50}>50</MenuItem>
-                    <MenuItem value={100}>100</MenuItem>
-                  </Select>
-                </FormControl>
+                    {isTwoColumnLayout ? <ViewModule /> : <ViewList />}
+                  </IconButton>
+                </Box>
               </Grid>
             </Grid>
+
+            {/* Active Filters Chips */}
+            {getActiveFiltersCount() > 0 && (
+              <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                {filters.analysis_type && (
+                  <Chip
+                    label={`Type: ${analysisTypes.find(t => t.id === filters.analysis_type)?.name || 'Unknown'}`}
+                    onDelete={() => setFilters(prev => ({ ...prev, analysis_type: undefined }))}
+                    size="small"
+                    sx={{
+                      backgroundColor: `${colors.primary}20`,
+                      color: colors.primary,
+                    }}
+                  />
+                )}
+                {filters.status && (
+                  <Chip
+                    label={`Status: ${filters.status.replace('_', ' ')}`}
+                    onDelete={() => setFilters(prev => ({ ...prev, status: undefined }))}
+                    size="small"
+                    sx={{
+                      backgroundColor: `${colors.primary}20`,
+                      color: colors.primary,
+                    }}
+                  />
+                )}
+                {filters.limit !== 50 && (
+                  <Chip
+                    label={`Limit: ${filters.limit}`}
+                    onDelete={() => setFilters(prev => ({ ...prev, limit: 50 }))}
+                    size="small"
+                    sx={{
+                      backgroundColor: `${colors.primary}20`,
+                      color: colors.primary,
+                    }}
+                  />
+                )}
+              </Box>
+            )}
           </CardContent>
         </Card>
 
@@ -268,40 +304,6 @@ export const AllResults: React.FC = () => {
 
         {!loading && (
           <>
-            {/* Results Summary */}
-            <Card sx={{ mb: 3 }}>
-              <CardContent>
-                <Grid container spacing={3}>
-                  <Grid item xs={12} sm={4}>
-                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600, mb: 1 }}>
-                      Total Results
-                    </Typography>
-                    <Typography variant="h4" sx={{ color: colors.primary, fontWeight: 700 }}>
-                      {filteredResults.length}
-                    </Typography>
-                  </Grid>
-                  
-                  <Grid item xs={12} sm={4}>
-                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600, mb: 1 }}>
-                      Analysis Types
-                    </Typography>
-                    <Typography variant="h4" sx={{ color: colors.primary, fontWeight: 700 }}>
-                      {Object.keys(groupedResults).length}
-                    </Typography>
-                  </Grid>
-                  
-                  <Grid item xs={12} sm={4}>
-                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600, mb: 1 }}>
-                      Verified Results
-                    </Typography>
-                    <Typography variant="h4" sx={{ color: colors.success, fontWeight: 700 }}>
-                      {filteredResults.filter(r => r.verification_status === 'verified').length}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-
             {/* Results List */}
             {Object.keys(groupedResults).length > 0 ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -311,121 +313,31 @@ export const AllResults: React.FC = () => {
                       <Typography variant="h6" sx={{ mb: 2, color: colors.primary, fontWeight: 600 }}>
                         {analysisName} ({analysisResults.length} records)
                       </Typography>
-                      
-                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+
+                      <Grid container spacing={2}>
                         {analysisResults.map((result) => {
                           const isExpanded = expandedItems.has(result.id);
-                          const withinRange = isWithinReferenceRange(result);
                           const analysisType = analysisTypes.find(type => type.id === result.analysis_type_details.id);
 
                           return (
-                            <Card 
-                              key={result.id} 
-                              variant="outlined" 
-                              sx={{ 
-                                border: `1px solid ${colors.gray[200]}`,
-                                '&:hover': {
-                                  borderColor: colors.primary,
-                                }
-                              }}
+                            <Grid
+                              item
+                              xs={12}
+                              sm={isTwoColumnLayout ? 6 : 12}
+                              md={isTwoColumnLayout ? 6 : 12}
+                              key={result.id}
                             >
-                              <CardContent sx={{ pb: 1 }}>
-                                {/* Header */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    {getStatusIcon(result.verification_status)}
-                                    <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                                      {new Date(result.test_date).toLocaleDateString()}
-                                    </Typography>
-                                    {result.ai_confidence_score && (
-                                      <Chip
-                                        icon={<Psychology sx={{ fontSize: 16 }} />}
-                                        label={`${(result.ai_confidence_score * 100).toFixed(0)}%`}
-                                        size="small"
-                                        sx={{
-                                          backgroundColor: `${getConfidenceColor(result.ai_confidence_score)}20`,
-                                          color: getConfidenceColor(result.ai_confidence_score),
-                                          fontWeight: 500,
-                                        }}
-                                      />
-                                    )}
-                                  </Box>
-                                  <IconButton size="small" onClick={() => toggleExpanded(result.id)}>
-                                    {isExpanded ? <ExpandLess /> : <ExpandMore />}
-                                  </IconButton>
-                                </Box>
-
-                                {/* Main Value Display */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-                                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                    {result.value} {result.unit}
-                                  </Typography>
-                                  
-                                  {withinRange !== null && (
-                                    <Chip
-                                      label={withinRange ? 'Normal' : 'Out of Range'}
-                                      size="small"
-                                      color={withinRange ? 'success' : 'error'}
-                                      variant="outlined"
-                                    />
-                                  )}
-                                  
-                                  <Chip
-                                    label={result.verification_status.replace('_', ' ').toUpperCase()}
-                                    size="small"
-                                    sx={{
-                                      backgroundColor: `${getStatusColor(result.verification_status)}20`,
-                                      color: getStatusColor(result.verification_status),
-                                      fontWeight: 500,
-                                    }}
-                                  />
-                                </Box>
-
-                                {/* Reference Range */}
-                                {analysisType && (
-                                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                    Reference: {analysisType.reference_range_min} - {analysisType.reference_range_max} {analysisType.standard_unit}
-                                  </Typography>
-                                )}
-
-                                {/* Expanded Details */}
-                                <Collapse in={isExpanded}>
-                                  <Divider sx={{ my: 2 }} />
-                                  <Grid container spacing={2}>
-                                    {result.document_details && (
-                                      <Grid item xs={12}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                                          <Description sx={{ fontSize: 16, color: colors.gray[600] }} />
-                                          <Typography variant="body2" color="text.secondary">
-                                            <strong>Source Document:</strong> {result.document_details.original_filename}
-                                          </Typography>
-                                        </Box>
-                                        <Typography variant="body2" color="text.secondary">
-                                          Uploaded: {new Date(result.document_details.uploaded_at).toLocaleString()}
-                                        </Typography>
-                                      </Grid>
-                                    )}
-
-                                    {analysisType?.description && (
-                                      <Grid item xs={12}>
-                                        <Typography variant="body2" color="text.secondary">
-                                          <strong>About {result.analysis_name}:</strong> {analysisType.description}
-                                        </Typography>
-                                      </Grid>
-                                    )}
-
-                                    <Grid item xs={12}>
-                                      <Typography variant="body2" color="text.secondary">
-                                        <strong>Added to system:</strong> {new Date(result.created_at).toLocaleString()}
-                                      </Typography>
-                                    </Grid>
-                                  </Grid>
-                                </Collapse>
-                              </CardContent>
-                            </Card>
+                              <ResultCard
+                                result={result}
+                                analysisType={analysisType}
+                                isExpanded={isExpanded}
+                                onToggleExpanded={toggleExpanded}
+                                onOpenChart={handleOpenChart}
+                              />
+                            </Grid>
                           );
                         })}
-                      </Box>
+                      </Grid>
                     </CardContent>
                   </Card>
                 ))}
@@ -441,6 +353,51 @@ export const AllResults: React.FC = () => {
             )}
           </>
         )}
+
+        {/* Chart Dialog */}
+        <Dialog
+          open={chartOpen}
+          onClose={handleCloseChart}
+          maxWidth="lg"
+          fullWidth
+          PaperProps={{
+            sx: {
+              borderRadius: 2,
+              backgroundColor: colors.background,
+            }
+          }}
+        >
+          <DialogTitle sx={{ color: colors.typography, fontWeight: 600 }}>
+            Analysis Trend Chart
+          </DialogTitle>
+          <DialogContent>
+            {chartLoading ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+                <Loading message="Loading chart data..." />
+              </Box>
+            ) : chartData ? (
+              <HealthChart historyData={chartData} height={400} />
+            ) : (
+              <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 4 }}>
+                No chart data available
+              </Typography>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseChart} sx={{ color: colors.primary }}>
+              Close
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Filters Modal */}
+        <FiltersModal
+          open={filtersModalOpen}
+          onClose={() => setFiltersModalOpen(false)}
+          filters={filters}
+          onFiltersChange={setFilters}
+          analysisTypes={analysisTypes}
+        />
       </Container>
     </Box>
   );

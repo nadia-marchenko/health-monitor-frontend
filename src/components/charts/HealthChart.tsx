@@ -131,12 +131,7 @@ export const HealthChart: React.FC<HealthChartProps> = ({
       },
       x: {
         title: {
-          display: true,
-          text: 'Test Date',
-          color: colors.typography,
-          font: {
-            family: 'Inter',
-          }
+          display: false,
         },
         ticks: {
           color: colors.gray[600],

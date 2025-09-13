@@ -13,6 +13,7 @@ import {
   Assessment,
   Timeline,
   AccountCircle,
+  AddCircle,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -29,6 +30,12 @@ export const Dashboard: React.FC = () => {
       description: 'Upload PDF files or images of your lab results and let AI extract the data',
       icon: <CloudUpload sx={{ fontSize: 40, color: colors.primary }} />,
       path: '/upload',
+    },
+    {
+      title: 'Add Analysis Manually',
+      description: 'Enter your health analysis data manually with smart suggestions',
+      icon: <AddCircle sx={{ fontSize: 40, color: colors.primary }} />,
+      path: '/add-analysis',
     },
     {
       title: 'View All Results',

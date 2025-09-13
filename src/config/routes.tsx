@@ -11,6 +11,8 @@ import { AllResults } from '../components/AllResults';
 import { Profile } from '../components/Profile';
 // @ts-ignore - temporary ignore for module resolution  
 import { UploadData } from '../components/UploadData';
+// @ts-ignore - temporary ignore for module resolution
+import ManualAnalysisEntry from '../components/ManualAnalysisEntry';
 
 type Accessibility = 'PUBLIC' | 'PRIVATE';
 
@@ -26,6 +28,7 @@ const routeConfigs: AppRouteConfig[] = [
   { path: '/dashboard', component: <Dashboard />, accessibility: 'PRIVATE' },
   { path: '/profile', component: <Profile />, accessibility: 'PRIVATE' },
   { path: '/upload', component: <UploadData />, accessibility: 'PRIVATE' },
+  { path: '/add-analysis', component: <ManualAnalysisEntry />, accessibility: 'PRIVATE' },
   { path: '/analysis-history', component: <AnalysisHistory />, accessibility: 'PRIVATE' },
   { path: '/all-results', component: <AllResults />, accessibility: 'PRIVATE' },
 ];

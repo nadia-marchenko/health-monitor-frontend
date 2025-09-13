@@ -11,6 +11,9 @@ import {
   AnalysisHistory,
   HealthAnalysisFilters,
   HealthDocument,
+  ManualAnalysisRequest,
+  ManualAnalysisResponse,
+  AnalysisTypeSuggestionsResponse,
 } from '../types/health';
 
 const HEALTH_ANALYSIS_BASE_URL = '/api/health-analysis';
@@ -99,6 +102,17 @@ export const healthService = {
     features: Record<string, any> 
   }> => {
     const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/health/`);
+    return response.data;
+  },
+
+  // Manual Analysis Entry Methods
+  addManualAnalysis: async (data: ManualAnalysisRequest): Promise<ManualAnalysisResponse> => {
+    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/add-manual/`, data);
+    return response.data;
+  },
+
+  getAnalysisTypeSuggestions: async (query: string): Promise<AnalysisTypeSuggestionsResponse> => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/suggest-types/?q=${encodeURIComponent(query)}`);
     return response.data;
   },
 };
