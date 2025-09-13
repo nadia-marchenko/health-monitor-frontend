@@ -1,5 +1,6 @@
 export const colors = {
   primary: '#320E3B',
+  primaryDark: '#1A0720',
   secondary: '#36453B',
   accent: '#AEDCC0',
   background: '#FFF2EB',

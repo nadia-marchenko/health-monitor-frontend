@@ -115,4 +115,54 @@ export const healthService = {
     const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/suggest-types/?q=${encodeURIComponent(query)}`);
     return response.data;
   },
+
+  // Get latest results only (one per analysis type)
+  getLatestAnalysisResults: async (filters: HealthAnalysisFilters = {}): Promise<AnalysisResultsResponse> => {
+    const params = new URLSearchParams();
+    
+    if (filters.analysis_type) {
+      params.append('analysis_type', filters.analysis_type.toString());
+    }
+    if (filters.status) {
+      params.append('status', filters.status);
+    }
+    if (filters.limit) {
+      params.append('limit', filters.limit.toString());
+    }
+
+    const url = `${HEALTH_ANALYSIS_BASE_URL}/results/latest/${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await api.get(url);
+    return response.data;
+  },
+
+  // Get trend data for analysis type
+  getAnalysisTrend: async (analysisTypeId: number): Promise<{
+    analysis_type_id: number;
+    current_value: number;
+    current_unit: string;
+    current_date: string;
+    previous_value: number;
+    previous_date: string;
+    percentage_change: number;
+    direction: 'up' | 'down' | 'stable';
+    trend_period: string;
+  }> => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/trend/${analysisTypeId}/`);
+    return response.data;
+  },
+
+  // Add manual data point
+  addManualDataPoint: async (data: {
+    analysis_type_id: number;
+    value: number;
+    unit: string;
+    test_date: string;
+    notes?: string;
+  }): Promise<{
+    message: string;
+    analysis_result: any;
+  }> => {
+    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/manual-data/`, data);
+    return response.data;
+  },
 };

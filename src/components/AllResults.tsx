@@ -9,28 +9,22 @@ import {
   Alert,
   TextField,
   InputAdornment,
-  IconButton,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   Button,
   Chip,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
 } from '@mui/material';
 import {
   Search,
   FilterList,
-  ViewList,
-  ViewModule,
 } from '@mui/icons-material';
 import { Header } from './ui/Header';
 import { Loading } from './ui/Loading';
+import { LayoutSwitch } from './ui/LayoutSwitch';
 import { HealthChart } from './charts/HealthChart';
-import { ResultCard } from './ResultCard';
+import { AnalysisCard } from './AnalysisCard';
 import { FiltersModal } from './FiltersModal';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
@@ -43,10 +37,9 @@ export const AllResults: React.FC = () => {
   const [error, setError] = useState<string>('');
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
 
-  // Chart state
+  // Chart state (kept for potential future use)
   const [chartOpen, setChartOpen] = useState(false);
   const [chartData, setChartData] = useState<AnalysisHistory | null>(null);
-  const [chartLoading, setChartLoading] = useState(false);
 
   // Filters
   const [filters, setFilters] = useState<HealthAnalysisFilters>({
@@ -56,8 +49,8 @@ export const AllResults: React.FC = () => {
   });
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Layout toggle state
-  const [isTwoColumnLayout, setIsTwoColumnLayout] = useState(false);
+  // Layout state
+  const [layout, setLayout] = useState<'single' | 'double'>('double');
 
   // Filters modal state
   const [filtersModalOpen, setFiltersModalOpen] = useState(false);
@@ -76,7 +69,7 @@ export const AllResults: React.FC = () => {
     setError('');
 
     try {
-      const response = await healthService.getAnalysisResults(filters);
+      const response = await healthService.getLatestAnalysisResults(filters);
       setResults(response.analysis_results);
     } catch (error) {
       setError('Failed to load analysis results');
@@ -115,20 +108,7 @@ export const AllResults: React.FC = () => {
     setExpandedItems(newExpanded);
   };
 
-  const handleOpenChart = async (analysisTypeId: number) => {
-    setChartLoading(true);
-    setChartOpen(true);
-
-    try {
-      const historyData = await healthService.getAnalysisHistory(analysisTypeId);
-      setChartData(historyData);
-    } catch (error) {
-      console.error('Failed to load chart data:', error);
-      setError('Failed to load chart data');
-    } finally {
-      setChartLoading(false);
-    }
-  };
+  // Removed unused handleOpenChart function since charts are now handled within AnalysisCard
 
   const handleCloseChart = () => {
     setChartOpen(false);
@@ -140,15 +120,6 @@ export const AllResults: React.FC = () => {
     result.analysis_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.analysis_type_details.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const groupedResults = filteredResults.reduce((groups, result) => {
-    const key = result.analysis_name;
-    if (!groups[key]) {
-      groups[key] = [];
-    }
-    groups[key].push(result);
-    return groups;
-  }, {} as Record<string, AnalysisResult[]>);
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
@@ -240,21 +211,12 @@ export const AllResults: React.FC = () => {
               <Grid item xs={12} sm={6} md={4}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <Typography variant="body1" sx={{ color: colors.muted }}>
-                    {filteredResults.length} results
+                    {filteredResults.length} analyses
                   </Typography>
-                  <IconButton
-                    onClick={() => setIsTwoColumnLayout(!isTwoColumnLayout)}
-                    sx={{
-                      color: isTwoColumnLayout ? colors.primary : colors.gray[500],
-                      backgroundColor: isTwoColumnLayout ? `${colors.primary}10` : 'transparent',
-                      '&:hover': {
-                        backgroundColor: `${colors.primary}20`,
-                      }
-                    }}
-                    title={isTwoColumnLayout ? 'Switch to single column layout' : 'Switch to two column layout'}
-                  >
-                    {isTwoColumnLayout ? <ViewModule /> : <ViewList />}
-                  </IconButton>
+                  <LayoutSwitch
+                    layout={layout}
+                    onLayoutChange={setLayout}
+                  />
                 </Box>
               </Grid>
             </Grid>
@@ -304,44 +266,36 @@ export const AllResults: React.FC = () => {
 
         {!loading && (
           <>
-            {/* Results List */}
-            {Object.keys(groupedResults).length > 0 ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {Object.entries(groupedResults).map(([analysisName, analysisResults]) => (
-                  <Card key={analysisName}>
-                    <CardContent>
-                      <Typography variant="h6" sx={{ mb: 2, color: colors.primary, fontWeight: 600 }}>
-                        {analysisName} ({analysisResults.length} records)
-                      </Typography>
+            {/* Analysis Cards */}
+            {filteredResults.length > 0 ? (
+              <Grid container spacing={2}>
+                {filteredResults.map((result) => {
+                  const isExpanded = expandedItems.has(result.id);
+                  const analysisType = analysisTypes.find(type => type.id === result.analysis_type_details.id);
 
-                      <Grid container spacing={2}>
-                        {analysisResults.map((result) => {
-                          const isExpanded = expandedItems.has(result.id);
-                          const analysisType = analysisTypes.find(type => type.id === result.analysis_type_details.id);
+                  // Trend data will be fetched within AnalysisCard component
 
-                          return (
-                            <Grid
-                              item
-                              xs={12}
-                              sm={isTwoColumnLayout ? 6 : 12}
-                              md={isTwoColumnLayout ? 6 : 12}
-                              key={result.id}
-                            >
-                              <ResultCard
-                                result={result}
-                                analysisType={analysisType}
-                                isExpanded={isExpanded}
-                                onToggleExpanded={toggleExpanded}
-                                onOpenChart={handleOpenChart}
-                              />
-                            </Grid>
-                          );
-                        })}
-                      </Grid>
-                    </CardContent>
-                  </Card>
-                ))}
-              </Box>
+                  return (
+                    <Grid
+                      item
+                      xs={12}
+                      sm={layout === 'single' ? 12 : 6}
+                      md={layout === 'single' ? 12 : 6}
+                      lg={layout === 'single' ? 12 : 6}
+                      xl={layout === 'single' ? 12 : 6}
+                      key={result.id}
+                    >
+                      <AnalysisCard
+                        result={result}
+                        analysisType={analysisType}
+                        isExpanded={isExpanded}
+                        onToggleExpanded={toggleExpanded}
+                        layout={layout}
+                      />
+                    </Grid>
+                  );
+                })}
+              </Grid>
             ) : (
               <Card>
                 <CardContent>
@@ -371,11 +325,7 @@ export const AllResults: React.FC = () => {
             Analysis Trend Chart
           </DialogTitle>
           <DialogContent>
-            {chartLoading ? (
-              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                <Loading message="Loading chart data..." />
-              </Box>
-            ) : chartData ? (
+            {chartData ? (
               <HealthChart historyData={chartData} height={400} />
             ) : (
               <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 4 }}>
