@@ -64,15 +64,6 @@ export const Dashboard: React.FC = () => {
 
       <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <img
-            src="/logo-icon.svg"
-            alt="Health Monitor Logo"
-            style={{
-              height: '40px',
-              width: '40px',
-              marginRight: '16px',
-            }}
-          />
           <Typography
             variant="h4"
             component="h1"
@@ -128,7 +119,7 @@ export const Dashboard: React.FC = () => {
                   onClick={() => navigate(feature.path)}
                   sx={{ height: '100%', p: 3 }}
                 >
-                  <Box sx={{ textAlign: 'center', mb: 2 }}>
+                  <Box display="flex" justifyContent="center" alignItems="center" sx={{ mb: 2 }}>
                     {feature.icon}
                   </Box>
                   <Typography

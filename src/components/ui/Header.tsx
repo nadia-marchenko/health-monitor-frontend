@@ -49,7 +49,7 @@ export const Header: React.FC = () => {
         zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >
-      <Toolbar sx={{ pl: '129px !important', pr: '120px !important' }}>
+      <Toolbar sx={{ pl: '129px !important', pr: '142px !important' }}>
         <Box
           sx={{
             display: 'flex',
@@ -120,76 +120,89 @@ export const Header: React.FC = () => {
           >
             History
           </Button>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/profile')}
-            sx={{
-              color: location.pathname === '/profile' ? colors.primary : colors.typography,
-              fontWeight: location.pathname === '/profile' ? 600 : 400,
-            }}
-          >
-            Profile
-          </Button>
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Typography
-            variant="body2"
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            padding: '8px 24px 8px 10px',
+            borderRadius: '30px',
+            cursor: 'pointer',
+            transition: 'background-color 0.2s ease',
+            '&:hover': {
+              backgroundColor: '#f5f5f5',
+            },
+          }}
+          onClick={handleMenu}
+          aria-label="account of current user"
+          aria-controls="menu-appbar"
+          aria-haspopup="true"
+        >
+          <Avatar
             sx={{
-              color: colors.typography,
-              display: { xs: 'none', sm: 'block' },
-              fontFamily: 'Inter, system-ui, sans-serif',
+              width: 40,
+              height: 40,
+              backgroundColor: colors.primary,
+              fontSize: '1rem',
             }}
           >
-            Welcome, {user?.first_name}
-          </Typography>
+            {user?.first_name?.[0]}
+            {user?.last_name?.[0]}
+          </Avatar>
 
-          <IconButton
-            size="large"
-            aria-label="account of current user"
-            aria-controls="menu-appbar"
-            aria-haspopup="true"
-            onClick={handleMenu}
-            sx={{ color: colors.primary }}
-          >
-            <Avatar
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5 }}>
+            <Typography
+              variant="body2"
               sx={{
-                width: 32,
-                height: 32,
-                backgroundColor: colors.primary,
-                fontSize: '0.875rem',
+                color: colors.typography,
+                fontWeight: 500,
+                fontFamily: 'Inter, system-ui, sans-serif',
+                lineHeight: 1.2,
               }}
             >
-              {user?.first_name?.[0]}
-              {user?.last_name?.[0]}
-            </Avatar>
-          </IconButton>
-
-          <Menu
-            id="menu-appbar"
-            anchorEl={anchorEl}
-            anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'right',
-            }}
-            keepMounted
-            transformOrigin={{
-              vertical: 'top',
-              horizontal: 'right',
-            }}
-            open={Boolean(anchorEl)}
-            onClose={handleClose}
-          >
-            <MenuItem onClick={handleProfileClick}>
-              <User size={20} style={{ marginRight: 8 }} />
-              Profile
-            </MenuItem>
-            <MenuItem onClick={handleLogout}>
-              <LogOut size={20} style={{ marginRight: 8 }} />
-              Logout
-            </MenuItem>
-          </Menu>
+              {user?.first_name} {user?.last_name}
+            </Typography>
+            <Typography
+              variant="caption"
+              sx={{
+                color: colors.typography,
+                opacity: 0.7,
+                fontFamily: 'Inter, system-ui, sans-serif',
+                lineHeight: 1.2,
+                fontSize: '0.75rem',
+              }}
+            >
+              {user?.email}
+            </Typography>
+          </Box>
         </Box>
+
+        <Menu
+          id="menu-appbar"
+          anchorEl={anchorEl}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right',
+          }}
+          keepMounted
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'right',
+          }}
+          open={Boolean(anchorEl)}
+          onClose={handleClose}
+        >
+          <MenuItem onClick={handleProfileClick}>
+            <User size={20} style={{ marginRight: 8 }} />
+            Profile
+          </MenuItem>
+          <MenuItem onClick={handleLogout}>
+            <LogOut size={20} style={{ marginRight: 8 }} />
+            Logout
+          </MenuItem>
+        </Menu>
       </Toolbar>
     </AppBar>
   );
