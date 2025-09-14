@@ -15,6 +15,7 @@ import { Alert } from '../ui/Alert';
 import { useAuth } from '../../context/AuthContext';
 import { RegisterData, ApiError } from '../../types/auth';
 import { colors } from '../../config/colors';
+// Logo import - using public path
 
 export const SignUp: React.FC = () => {
   const { register, isLoading } = useAuth();
@@ -125,6 +126,17 @@ export const SignUp: React.FC = () => {
         }}
       >
         <CardContent sx={{ padding: 4 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+            <img
+              src="/logo-icon.svg"
+              alt="Health Monitor Logo"
+              style={{
+                height: '48px',
+                width: '48px',
+              }}
+            />
+          </Box>
+
           <Typography
             variant="h4"
             component="h1"

@@ -19,6 +19,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Header } from './ui/Header';
 import { colors } from '../config/colors';
+// Logo import - using public path
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuth();
@@ -62,17 +63,27 @@ export const Dashboard: React.FC = () => {
       <Header />
 
       <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{
-            mb: 1,
-            color: colors.typography,
-            fontWeight: 700,
-          }}
-        >
-          Welcome to Health Monitor
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <img
+            src="/logo-icon.svg"
+            alt="Health Monitor Logo"
+            style={{
+              height: '40px',
+              width: '40px',
+              marginRight: '16px',
+            }}
+          />
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{
+              color: colors.typography,
+              fontWeight: 700,
+            }}
+          >
+            Welcome to Health Monitor
+          </Typography>
+        </Box>
 
         <Typography
           variant="body1"

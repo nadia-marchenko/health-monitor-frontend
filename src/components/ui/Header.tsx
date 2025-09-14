@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { colors } from '../../config/colors';
 import { Button } from './Button';
+// Logo import - using public path
 
 export const Header: React.FC = () => {
   const { user, logout } = useAuth();
@@ -48,20 +49,25 @@ export const Header: React.FC = () => {
         zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >
-      <Toolbar>
-        <Typography
-          variant="h6"
-          component="div"
+      <Toolbar sx={{ pl: '129px !important', pr: '120px !important' }}>
+        <Box
           sx={{
-            flexGrow: 1,
-            color: colors.primary,
-            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
             cursor: 'pointer',
+            flexGrow: 1,
           }}
           onClick={() => navigate('/dashboard')}
         >
-          Health Monitor
-        </Typography>
+          <img
+            src="/logo.svg"
+            alt="Health Monitor Logo"
+            style={{
+              height: '55px',
+              width: 'auto',
+            }}
+          />
+        </Box>
 
         <Box sx={{ display: 'flex', gap: 1, mr: 2 }}>
           <Button
