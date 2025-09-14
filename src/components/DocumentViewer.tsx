@@ -14,6 +14,7 @@ import { ZoomIn, ZoomOut, Download, FullscreenExit, Fullscreen, Error, OpenInNew
 import { colors } from '../config/colors';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useDocumentAccess } from '../hooks/useDocumentAccess';
+import { DocumentViewerSkeleton } from './ui/DocumentViewerSkeleton';
 
 interface DocumentViewerProps {
   fileUrl: string;
@@ -115,14 +116,14 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     // Show processing status if document is still being processed
     if (processingStatus === 'processing') {
       return (
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
             height: 400,
             flexDirection: 'column',
-            gap: 2 
+            gap: 2
           }}
         >
           <CircularProgress size={40} sx={{ color: colors.primary }} />
@@ -140,14 +141,14 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     // Show error if processing failed
     if (processingStatus === 'failed') {
       return (
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
             height: 400,
             flexDirection: 'column',
-            gap: 2 
+            gap: 2
           }}
         >
           <Error sx={{ fontSize: 48, color: colors.error }} />
@@ -163,32 +164,16 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     }
 
     if (loading || accessLoading) {
-      return (
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            height: 400,
-            flexDirection: 'column',
-            gap: 2 
-          }}
-        >
-          <CircularProgress size={40} sx={{ color: colors.primary }} />
-          <Typography variant="body2" color="text.secondary">
-            {accessLoading ? 'Checking document access...' : 'Loading document...'}
-          </Typography>
-        </Box>
-      );
+      return <DocumentViewerSkeleton height={400} />;
     }
 
     if (accessError || hasAccess === false) {
       return (
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
             height: 400,
             flexDirection: 'column',
             gap: 2,
@@ -283,10 +268,10 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
     if (isImage && hasAccess) {
       return (
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             p: 2,
             overflow: 'auto',
@@ -319,8 +304,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   };
 
   return (
-    <Card 
-      sx={{ 
+    <Card
+      sx={{
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -335,18 +320,18 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         })
       }}
     >
-      <Toolbar 
-        variant="dense" 
-        sx={{ 
+      <Toolbar
+        variant="dense"
+        sx={{
           backgroundColor: colors.gray[50],
           borderBottom: `1px solid ${colors.gray[200]}`,
           minHeight: '48px !important',
         }}
       >
-        <Typography 
-          variant="subtitle2" 
-          sx={{ 
-            flexGrow: 1, 
+        <Typography
+          variant="subtitle2"
+          sx={{
+            flexGrow: 1,
             fontWeight: 500,
             color: colors.typography,
             overflow: 'hidden',
@@ -356,37 +341,37 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         >
           {fileName}
           {processingStatus === 'processing' && (
-            <Typography 
-              component="span" 
-              variant="caption" 
-              sx={{ 
-                ml: 1, 
+            <Typography
+              component="span"
+              variant="caption"
+              sx={{
+                ml: 1,
                 color: colors.primary,
-                fontWeight: 600 
+                fontWeight: 600
               }}
             >
               (Processing...)
             </Typography>
           )}
         </Typography>
-        
+
         <Box sx={{ display: 'flex', gap: 0.5 }}>
           {(isPdf || isImage) && processingStatus === 'completed' && (
             <>
-              <IconButton 
-                size="small" 
+              <IconButton
+                size="small"
                 onClick={handleZoomOut}
                 disabled={zoom <= 50}
                 sx={{ color: colors.gray[600] }}
               >
                 <ZoomOut fontSize="small" />
               </IconButton>
-              
-              <Typography 
-                variant="caption" 
-                sx={{ 
-                  alignSelf: 'center', 
-                  mx: 1, 
+
+              <Typography
+                variant="caption"
+                sx={{
+                  alignSelf: 'center',
+                  mx: 1,
                   minWidth: '40px',
                   textAlign: 'center',
                   color: colors.gray[600],
@@ -394,9 +379,9 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               >
                 {zoom}%
               </Typography>
-              
-              <IconButton 
-                size="small" 
+
+              <IconButton
+                size="small"
                 onClick={handleZoomIn}
                 disabled={zoom >= 200}
                 sx={{ color: colors.gray[600] }}
@@ -405,26 +390,26 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               </IconButton>
             </>
           )}
-          
-          <IconButton 
-            size="small" 
+
+          <IconButton
+            size="small"
             onClick={toggleFullscreen}
             sx={{ color: colors.gray[600] }}
           >
             {isFullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />}
           </IconButton>
-          
-          <IconButton 
-            size="small" 
+
+          <IconButton
+            size="small"
             onClick={handleOpenInNewTab}
             sx={{ color: colors.gray[600] }}
             title="Open in new tab"
           >
             <OpenInNew fontSize="small" />
           </IconButton>
-          
-          <IconButton 
-            size="small" 
+
+          <IconButton
+            size="small"
             onClick={handleDownload}
             sx={{ color: colors.gray[600] }}
             title="Download file"

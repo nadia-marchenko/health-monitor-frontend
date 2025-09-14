@@ -23,6 +23,7 @@ import {
 import { Header } from './ui/Header';
 import { Loading } from './ui/Loading';
 import { LayoutSwitch } from './ui/LayoutSwitch';
+import { SkeletonGrid } from './ui/SkeletonGrid';
 import { HealthChart } from './charts/HealthChart';
 import { AnalysisCard } from './AnalysisCard';
 import { FiltersModal } from './FiltersModal';
@@ -34,7 +35,7 @@ import { AnalysisType, AnalysisResult, HealthAnalysisFilters, AnalysisHistory } 
 export const AllResults: React.FC = () => {
   const [analysisTypes, setAnalysisTypes] = useState<AnalysisType[]>([]);
   const [results, setResults] = useState<AnalysisResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
 
   // Detail modal state
@@ -67,11 +68,14 @@ export const AllResults: React.FC = () => {
       setAnalysisTypes(response.analysis_types);
     } catch (error) {
       console.error('Failed to load analysis types:', error);
+      throw error; // Re-throw to be caught by the calling function
     }
   };
 
-  const loadResults = useCallback(async () => {
-    setLoading(true);
+  const loadResults = useCallback(async (setLoadingState = true) => {
+    if (setLoadingState) {
+      setLoading(true);
+    }
     setError('');
 
     try {
@@ -80,16 +84,33 @@ export const AllResults: React.FC = () => {
     } catch (error) {
       setError('Failed to load analysis results');
       console.error('Error loading results:', error);
+      throw error; // Re-throw to be caught by the calling function
     } finally {
-      setLoading(false);
+      if (setLoadingState) {
+        setLoading(false);
+      }
     }
   }, [filters]);
 
   useEffect(() => {
-    loadAnalysisTypes();
-    loadResults();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadResults]);
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([
+          loadAnalysisTypes(),
+          loadResults(false) // Don't set loading state here, it's handled by the useEffect
+        ]);
+        // Add a small delay to make skeleton visible during development
+        await new Promise(resolve => setTimeout(resolve, 500));
+      } catch (error) {
+        console.error('Failed to initialize data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initializeData();
+  }, []);
 
   useEffect(() => {
     loadResults();
@@ -281,9 +302,9 @@ export const AllResults: React.FC = () => {
           </CardContent>
         </Card>
 
-        {loading && <Loading message="Loading analysis results..." />}
-
-        {!loading && (
+        {loading ? (
+          <SkeletonGrid count={8} layout={layout} />
+        ) : (
           <>
             {/* Analysis Cards */}
             {filteredResults.length > 0 ? (

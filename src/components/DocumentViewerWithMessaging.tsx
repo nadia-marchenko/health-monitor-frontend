@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import { ZoomIn, ZoomOut, Download, FullscreenExit, Fullscreen, OpenInNew } from '@mui/icons-material';
 import { colors } from '../config/colors';
+import { DocumentViewerSkeleton } from './ui/DocumentViewerSkeleton';
 
 interface DocumentViewerWithMessagingProps {
   fileUrl: string;
@@ -47,19 +48,19 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
         'http://localhost:8000',
         'https://your-backend-domain.com'
       ];
-      
+
       if (!allowedOrigins.includes(event.origin)) {
         console.warn('Rejected message from unauthorized origin:', event.origin);
         return;
       }
-      
+
       // Handle messages from iframe
       console.log('Message from iframe:', event.data);
       setMessages(prev => [...prev, event.data]);
     };
-    
+
     window.addEventListener('message', handleMessage);
-    
+
     return () => {
       window.removeEventListener('message', handleMessage);
     };
@@ -114,7 +115,7 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
   const handleIframeLoad = () => {
     setLoading(false);
     console.log('Iframe loaded successfully for:', fileName);
-    
+
     // Send initial message to iframe
     sendMessageToIframe({ type: 'init', payload: { fileName, fileType } });
   };
@@ -128,22 +129,7 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
   const isPdf = fileType === 'pdf' || fileName.toLowerCase().endsWith('.pdf');
 
   if (processingStatus === 'processing') {
-    return (
-      <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-        <CardContent sx={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <CircularProgress size={40} sx={{ color: colors.primary }} />
-            <Typography variant="h6" sx={{ color: colors.primary, fontWeight: 600 }}>
-              Processing Document
-            </Typography>
-            <Typography variant="body2" color="text.secondary" textAlign="center">
-              Your document is being analyzed by our AI system.<br />
-              This may take a few moments depending on the file size.
-            </Typography>
-          </Box>
-        </CardContent>
-      </Card>
-    );
+    return <DocumentViewerSkeleton height="100%" />;
   }
 
   if (processingStatus === 'failed') {
@@ -205,8 +191,8 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
   }
 
   return (
-    <Card 
-      sx={{ 
+    <Card
+      sx={{
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -221,18 +207,18 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
         })
       }}
     >
-      <Toolbar 
-        variant="dense" 
-        sx={{ 
+      <Toolbar
+        variant="dense"
+        sx={{
           backgroundColor: colors.gray[50],
           borderBottom: `1px solid ${colors.gray[200]}`,
           minHeight: '48px !important',
         }}
       >
-        <Typography 
-          variant="subtitle2" 
-          sx={{ 
-            flexGrow: 1, 
+        <Typography
+          variant="subtitle2"
+          sx={{
+            flexGrow: 1,
             fontWeight: 500,
             color: colors.typography,
             overflow: 'hidden',
@@ -242,24 +228,24 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
         >
           {fileName}
         </Typography>
-        
+
         <Box sx={{ display: 'flex', gap: 0.5 }}>
           {isPdf && (
             <>
-              <IconButton 
-                size="small" 
+              <IconButton
+                size="small"
                 onClick={handleZoomOut}
                 disabled={zoom <= 50}
                 sx={{ color: colors.gray[600] }}
               >
                 <ZoomOut fontSize="small" />
               </IconButton>
-              
-              <Typography 
-                variant="caption" 
-                sx={{ 
-                  alignSelf: 'center', 
-                  mx: 1, 
+
+              <Typography
+                variant="caption"
+                sx={{
+                  alignSelf: 'center',
+                  mx: 1,
                   minWidth: '40px',
                   textAlign: 'center',
                   color: colors.gray[600],
@@ -267,9 +253,9 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
               >
                 {zoom}%
               </Typography>
-              
-              <IconButton 
-                size="small" 
+
+              <IconButton
+                size="small"
                 onClick={handleZoomIn}
                 disabled={zoom >= 200}
                 sx={{ color: colors.gray[600] }}
@@ -278,26 +264,26 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
               </IconButton>
             </>
           )}
-          
-          <IconButton 
-            size="small" 
+
+          <IconButton
+            size="small"
             onClick={toggleFullscreen}
             sx={{ color: colors.gray[600] }}
           >
             {isFullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />}
           </IconButton>
-          
-          <IconButton 
-            size="small" 
+
+          <IconButton
+            size="small"
             onClick={handleOpenInNewTab}
             sx={{ color: colors.gray[600] }}
             title="Open in new tab"
           >
             <OpenInNew fontSize="small" />
           </IconButton>
-          
-          <IconButton 
-            size="small" 
+
+          <IconButton
+            size="small"
             onClick={handleDownload}
             sx={{ color: colors.gray[600] }}
             title="Download file"
@@ -309,14 +295,14 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
 
       <CardContent sx={{ flex: 1, p: 0 }}>
         {loading && (
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
               height: 400,
               flexDirection: 'column',
-              gap: 2 
+              gap: 2
             }}
           >
             <CircularProgress size={40} sx={{ color: colors.primary }} />
@@ -325,7 +311,7 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
             </Typography>
           </Box>
         )}
-        
+
         {isPdf && (
           <Box sx={{ width: '100%', height: '100%' }}>
             <iframe
@@ -346,7 +332,7 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
             />
           </Box>
         )}
-        
+
         {!isPdf && (
           <Alert severity="info" sx={{ m: 2 }}>
             <Typography variant="body2">

@@ -22,9 +22,9 @@ import {
   IconButton,
   Collapse,
 } from '@mui/material';
-import { 
-  TrendingUp, 
-  TrendingDown, 
+import {
+  TrendingUp,
+  TrendingDown,
   TrendingFlat,
   ExpandMore,
   ExpandLess,
@@ -33,6 +33,7 @@ import {
 } from '@mui/icons-material';
 import { Header } from './ui/Header';
 import { Loading } from './ui/Loading';
+import { TableSkeleton } from './ui/TableSkeleton';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
 import { AnalysisType, AnalysisHistory as AnalysisHistoryType } from '../types/health';
@@ -59,7 +60,7 @@ export const AnalysisHistory: React.FC = () => {
     try {
       const response = await healthService.getAnalysisTypes();
       setAnalysisTypes(response.analysis_types);
-      
+
       // Auto-select first type if available
       if (response.analysis_types.length > 0) {
         setSelectedAnalysisType(response.analysis_types[0].id);
@@ -73,7 +74,7 @@ export const AnalysisHistory: React.FC = () => {
   const loadHistoryData = async (analysisTypeId: number) => {
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await healthService.getAnalysisHistory(analysisTypeId);
       setHistoryData(response);
@@ -87,7 +88,7 @@ export const AnalysisHistory: React.FC = () => {
 
   const getTrendIcon = (currentValue: number, previousValue?: number) => {
     if (!previousValue) return <TrendingFlat sx={{ color: colors.gray[400] }} />;
-    
+
     if (currentValue > previousValue) {
       return <TrendingUp sx={{ color: colors.success }} />;
     } else if (currentValue < previousValue) {
@@ -118,20 +119,20 @@ export const AnalysisHistory: React.FC = () => {
 
   const getValueTrend = () => {
     if (!historyData || historyData.history.length < 2) return null;
-    
+
     const sortedHistory = [...historyData.history].sort(
       (a, b) => new Date(a.test_date).getTime() - new Date(b.test_date).getTime()
     );
-    
+
     const latest = sortedHistory[sortedHistory.length - 1];
     const previous = sortedHistory[sortedHistory.length - 2];
-    
+
     const change = ((latest.value - previous.value) / previous.value) * 100;
     const isImproving = historyData.analysis_type.reference_range_min && historyData.analysis_type.reference_range_max
       ? Math.abs(latest.value - (historyData.analysis_type.reference_range_min + historyData.analysis_type.reference_range_max) / 2) <
-        Math.abs(previous.value - (historyData.analysis_type.reference_range_min + historyData.analysis_type.reference_range_max) / 2)
+      Math.abs(previous.value - (historyData.analysis_type.reference_range_min + historyData.analysis_type.reference_range_max) / 2)
       : change > 0;
-    
+
     return {
       change: Math.abs(change),
       isImproving,
@@ -144,7 +145,7 @@ export const AnalysisHistory: React.FC = () => {
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
       <Header />
-      
+
       <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
         <Typography
           variant="h4"
@@ -194,7 +195,7 @@ export const AnalysisHistory: React.FC = () => {
           </CardContent>
         </Card>
 
-        {loading && <Loading message="Loading history data..." />}
+        {loading && <TableSkeleton rows={6} columns={4} />}
 
         {historyData && !loading && (
           <>
@@ -264,11 +265,11 @@ export const AnalysisHistory: React.FC = () => {
                           Recent Trend
                         </Typography>
                       </Box>
-                      <Typography 
-                        variant="h6" 
-                        sx={{ 
-                          color: trend.isImproving ? colors.success : colors.error, 
-                          fontWeight: 600 
+                      <Typography
+                        variant="h6"
+                        sx={{
+                          color: trend.isImproving ? colors.success : colors.error,
+                          fontWeight: 600
                         }}
                       >
                         {trend.change.toFixed(1)}% {trend.direction}
@@ -288,7 +289,7 @@ export const AnalysisHistory: React.FC = () => {
                 <Typography variant="h6" sx={{ mb: 2, color: colors.primary }}>
                   {historyData.analysis_type.name} History
                 </Typography>
-                
+
                 {historyData.analysis_type.description && (
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
                     {historyData.analysis_type.description}
@@ -310,7 +311,7 @@ export const AnalysisHistory: React.FC = () => {
                       {historyData.history.map((record, index) => {
                         const previousRecord = historyData.history[index + 1];
                         const isExpanded = expandedRows.has(record.id);
-                        
+
                         return (
                           <React.Fragment key={record.id}>
                             <TableRow>
@@ -337,7 +338,7 @@ export const AnalysisHistory: React.FC = () => {
                                 </IconButton>
                               </TableCell>
                             </TableRow>
-                            
+
                             <TableRow>
                               <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={5}>
                                 <Collapse in={isExpanded} timeout="auto" unmountOnExit>
@@ -350,7 +351,7 @@ export const AnalysisHistory: React.FC = () => {
                                           </Typography>
                                         </Grid>
                                       )}
-                                      
+
                                       {record.analysis_result_details && (
                                         <>
                                           <Grid item xs={12} sm={6}>
@@ -365,7 +366,7 @@ export const AnalysisHistory: React.FC = () => {
                                           </Grid>
                                         </>
                                       )}
-                                      
+
                                       <Grid item xs={12}>
                                         <Typography variant="body2" color="text.secondary">
                                           <strong>Added:</strong> {new Date(record.created_at).toLocaleString()}
