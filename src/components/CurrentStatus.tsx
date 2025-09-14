@@ -60,34 +60,32 @@ export const CurrentStatus: React.FC<CurrentStatusProps> = ({
         />
       </Box>
 
-      {/* Current Value */}
-      <Box sx={{ mb: 2 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          Current Value
-        </Typography>
-        <Typography variant="h5" sx={{ fontWeight: 600, color: colors.primary }}>
-          {result.value} {result.unit}
-        </Typography>
-      </Box>
-
-      {/* Optimal Range */}
-      {analysisType && (
+      <Box display="flex" gap={2} justifyContent="space-between">
+        {/* Current Value */}
         <Box sx={{ mb: 2 }}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-            Optimal Range
+            Current Value
           </Typography>
-          <Typography variant="body1" sx={{ fontWeight: 500 }}>
-            {analysisType.reference_range_min} - {analysisType.reference_range_max} {analysisType.standard_unit}
+          <Typography variant="h5" sx={{ fontWeight: 600, color: colors.primary }}>
+            {result.value} {result.unit}
           </Typography>
         </Box>
-      )}
+
+        {/* Optimal Range */}
+        {analysisType && (
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              Optimal Range
+            </Typography>
+            <Typography variant="body1" sx={{ fontWeight: 500 }}>
+              {analysisType.reference_range_min} - {analysisType.reference_range_max} {analysisType.standard_unit}
+            </Typography>
+          </Box>
+        )}</Box>
 
       {/* Range Slider */}
       {analysisType && analysisType.reference_range_min !== undefined && analysisType.reference_range_max !== undefined && (
         <Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-            Value Range
-          </Typography>
           <RangeSlider
             value={result.value}
             min={Math.min(analysisType.reference_range_min * 0.5, result.value * 0.8)}

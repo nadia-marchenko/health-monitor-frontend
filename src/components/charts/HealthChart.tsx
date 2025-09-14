@@ -46,8 +46,8 @@ export const HealthChart: React.FC<HealthChartProps> = ({
         label: `${historyData.analysis_type.name} (${historyData.analysis_type.standard_unit})`,
         data: sortedHistory.map(item => item.value),
         borderColor: colors.primary,
-        backgroundColor: `${colors.primary}15`,
-        fill: true,
+        backgroundColor: 'transparent',
+        fill: false,
         tension: 0.4,
         pointBackgroundColor: colors.primary,
         pointBorderColor: colors.white,
@@ -59,27 +59,6 @@ export const HealthChart: React.FC<HealthChartProps> = ({
         pointHoverBorderWidth: 3,
         borderWidth: 3,
       },
-      // Reference range lines - more subtle styling
-      {
-        label: 'Reference Range Min',
-        data: Array(sortedHistory.length).fill(historyData.analysis_type.reference_range_min),
-        borderColor: colors.warning,
-        borderDash: [8, 4],
-        pointRadius: 0,
-        backgroundColor: 'transparent',
-        borderWidth: 2,
-        pointHoverRadius: 0,
-      },
-      {
-        label: 'Reference Range Max',
-        data: Array(sortedHistory.length).fill(historyData.analysis_type.reference_range_max),
-        borderColor: colors.warning,
-        borderDash: [8, 4],
-        pointRadius: 0,
-        backgroundColor: 'transparent',
-        borderWidth: 2,
-        pointHoverRadius: 0,
-      }
     ]
   };
 
@@ -155,14 +134,7 @@ export const HealthChart: React.FC<HealthChartProps> = ({
       y: {
         beginAtZero: false,
         title: {
-          display: true,
-          text: historyData.analysis_type.standard_unit,
-          color: colors.gray[600],
-          font: {
-            family: 'Inter',
-            size: 12,
-            weight: 500,
-          }
+          display: false,
         },
         ticks: {
           color: colors.gray[500],

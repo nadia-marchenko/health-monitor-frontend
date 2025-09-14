@@ -62,7 +62,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             bottom: 0,
             width: { xs: '100%', sm: '450px' },
             backgroundColor: 'white',
-            boxShadow: '-4px 0 20px rgba(0, 0, 0, 0.15)',
+            borderTop: `1px solid ${colors.gray[200]}`,
+            borderLeft: `1px solid ${colors.gray[200]}`,
             zIndex: 1400,
             display: 'flex',
             flexDirection: 'column',
@@ -77,7 +78,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              p: 3,
+              px: 3,
+              py: 2,
               borderBottom: `1px solid ${colors.gray[200]}`,
               backgroundColor: 'white',
               flexShrink: 0,
@@ -86,7 +88,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             }}
           >
             <Typography
-              variant="h4"
+              variant="h5"
               sx={{
                 fontWeight: 600,
                 color: colors.typography,
@@ -131,39 +133,12 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               zIndex: 1400,
             }}
           >
-            {/* Analysis Overview */}
+            {/* Current Status */}
             <Box sx={{ mb: 4 }}>
-              <Typography
-                variant="h3"
-                sx={{
-                  fontWeight: 700,
-                  color: colors.primary,
-                  mb: 2,
-                }}
-              >
-                {result.value} {result.unit}
-              </Typography>
-
-              {analysisType && (
-                <Typography
-                  variant="body1"
-                  sx={{
-                    color: colors.muted,
-                    mb: 1,
-                  }}
-                >
-                  Optimal range: {analysisType.reference_range_min} - {analysisType.reference_range_max} {analysisType.standard_unit}
-                </Typography>
-              )}
-
-              <Typography
-                variant="body2"
-                sx={{
-                  color: colors.muted,
-                }}
-              >
-                Test Date: {new Date(result.test_date).toLocaleDateString()}
-              </Typography>
+              <CurrentStatus
+                result={result}
+                analysisType={analysisType}
+              />
             </Box>
 
             <Divider sx={{ mb: 4, borderColor: colors.gray[200] }} />
@@ -184,26 +159,6 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 ref={trendRef}
                 analysisTypeId={result.analysis_type_details.id}
                 analysisName={result.analysis_name}
-                analysisType={analysisType}
-              />
-            </Box>
-
-            <Divider sx={{ mb: 4, borderColor: colors.gray[200] }} />
-
-            {/* Current Status */}
-            <Box sx={{ mb: 4 }}>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 600,
-                  color: colors.typography,
-                  mb: 2,
-                }}
-              >
-                Current Status
-              </Typography>
-              <CurrentStatus
-                result={result}
                 analysisType={analysisType}
               />
             </Box>
