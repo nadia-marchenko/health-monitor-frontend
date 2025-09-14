@@ -46,7 +46,7 @@ export const Header: React.FC = () => {
       position="fixed"
       sx={{
         backgroundColor: colors.white,
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
+        boxShadow: '0 1px 7px rgba(0, 0, 0, 0.1)',
         zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >

@@ -3,7 +3,7 @@ export const colors = {
   primaryDark: '#1A0720',
   secondary: '#36453B',
   accent: '#AEDCC0',
-  background: '#FFF2EB',
+  background: '#fffbf9',
   muted: '#B79FAD',
   typography: '#06070E',
   white: '#FFFFFF',

@@ -208,13 +208,12 @@ export const HealthChart: React.FC<HealthChartProps> = ({
   return (
     <Card
       sx={{
-        borderRadius: 3,
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+        boxShadow: 'none',
         border: 'none',
         overflow: 'hidden',
       }}
     >
-      <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
+      <CardContent>
         <Box sx={{ height: height, position: 'relative' }}>
           <Line data={chartData} options={options} />
         </Box>
