@@ -4,14 +4,13 @@ import {
   Typography,
   IconButton,
   Divider,
-  Fade,
   Slide,
-  Button,
 } from '@mui/material';
 import { X, Plus } from 'lucide-react';
 import { colors } from '../config/colors';
 import { AnalysisResult, AnalysisType } from '../types/health';
 import { TotalAnalysisTrend, TotalAnalysisTrendRef } from './TotalAnalysisTrend';
+import { Button } from './ui/Button';
 import { CurrentStatus } from './CurrentStatus';
 import { SixMonthProgress } from './SixMonthProgress';
 import { QuickTips } from './QuickTips';
@@ -104,12 +103,6 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                   startIcon={<Plus size={18} />}
                   onClick={() => trendRef.current?.openAddDataModal()}
                   size="small"
-                  sx={{
-                    backgroundColor: colors.primary,
-                    '&:hover': {
-                      backgroundColor: colors.primaryDark,
-                    }
-                  }}
                 >
                   Add Data
                 </Button>

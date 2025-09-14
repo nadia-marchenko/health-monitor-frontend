@@ -4,18 +4,17 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Button,
   Grid,
   FormControl,
   InputLabel,
   Select,
   MenuItem,
   Box,
-  Typography,
   Chip,
 } from '@mui/material';
 import { colors } from '../config/colors';
 import { AnalysisType, HealthAnalysisFilters } from '../types/health';
+import { Button } from './ui/Button';
 
 interface FiltersModalProps {
   open: boolean;
@@ -141,8 +140,9 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
 
       <DialogActions sx={{ p: 3, pt: 1 }}>
         <Button
+          variant="text"
+          color="gray"
           onClick={clearFilters}
-          sx={{ color: colors.gray[600] }}
           disabled={activeFiltersCount === 0}
         >
           Clear All
@@ -151,12 +151,6 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
         <Button
           onClick={onClose}
           variant="contained"
-          sx={{
-            backgroundColor: colors.primary,
-            '&:hover': {
-              backgroundColor: colors.gray[700],
-            }
-          }}
         >
           Apply Filters
         </Button>

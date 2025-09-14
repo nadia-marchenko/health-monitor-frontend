@@ -32,7 +32,6 @@ import {
   Assessment,
 } from '@mui/icons-material';
 import { Header } from './ui/Header';
-import { Loading } from './ui/Loading';
 import { TableSkeleton } from './ui/TableSkeleton';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';

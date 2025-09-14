@@ -2,19 +2,18 @@ import React, { useState, useEffect, useImperativeHandle, forwardRef } from 'rea
 import {
   Box,
   Typography,
-  Button,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   Alert,
 } from '@mui/material';
-import { Add } from '@mui/icons-material';
 import { colors } from '../config/colors';
 import { HealthChart } from './charts/HealthChart';
 import { healthService } from '../services/healthService';
 import { AnalysisHistory } from '../types/health';
 import { Input } from './ui/Input';
+import { Button } from './ui/Button';
 
 interface TotalAnalysisTrendProps {
   analysisTypeId: number;
@@ -181,27 +180,20 @@ export const TotalAnalysisTrend = forwardRef<TotalAnalysisTrendRef, TotalAnalysi
         </DialogContent>
         <DialogActions>
           <Button
+            variant="outlined"
+            color="gray"
             onClick={() => setAddDataModalOpen(false)}
-            sx={{ color: colors.gray[600] }}
           >
             Cancel
           </Button>
           <Button
+            variant="contained"
             onClick={handleAddData}
             disabled={addingData || !newValue || !newDate}
-            sx={{
-              backgroundColor: colors.primary,
-              color: 'white',
-              '&:hover': {
-                backgroundColor: colors.primaryDark,
-              },
-              '&:disabled': {
-                backgroundColor: colors.gray[300],
-                color: colors.gray[500],
-              }
-            }}
+            loading={addingData}
+            loadingText="Adding..."
           >
-            {addingData ? 'Adding...' : 'Add Data'}
+            Add Data
           </Button>
         </DialogActions>
       </Dialog>

@@ -5,10 +5,8 @@ import {
   Container,
   Card,
   CardContent,
-  Button,
   Grid,
   Alert,
-  CircularProgress,
   Stepper,
   Step,
   StepLabel,
@@ -30,6 +28,7 @@ import {
 import { Header } from './ui/Header';
 import { DocumentViewerWithFallback } from './DocumentViewerWithFallback';
 import { Input } from './ui/Input';
+import { Button } from './ui/Button';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
 import {
@@ -256,14 +255,6 @@ export const UploadData: React.FC = () => {
                   component="span"
                   startIcon={<Upload size={20} />}
                   disabled={isUploading}
-                  sx={{
-                    borderColor: colors.primary,
-                    color: colors.primary,
-                    '&:hover': {
-                      borderColor: colors.primary,
-                      backgroundColor: colors.primary + '10',
-                    },
-                  }}
                 >
                   Choose Document
                 </Button>
@@ -284,18 +275,11 @@ export const UploadData: React.FC = () => {
               variant="contained"
               onClick={handleUpload}
               disabled={!file || isUploading}
-              startIcon={isUploading ? <CircularProgress size={20} /> : <BarChart3 size={20} />}
-              sx={{
-                backgroundColor: colors.primary,
-                '&:hover': {
-                  backgroundColor: colors.primary,
-                },
-                '&:disabled': {
-                  backgroundColor: colors.gray[300],
-                },
-              }}
+              loading={isUploading}
+              loadingText="Processing Document..."
+              startIcon={!isUploading ? <BarChart3 size={20} /> : undefined}
             >
-              {isUploading ? 'Processing Document...' : 'Upload & Parse'}
+              Upload & Parse
             </Button>
           </CardContent>
         </Card>
@@ -473,17 +457,14 @@ export const UploadData: React.FC = () => {
                 </Button>
                 <Button
                   variant="contained"
+                  color="success"
                   onClick={handleSaveResults}
                   disabled={isSaving}
-                  startIcon={isSaving ? <CircularProgress size={20} /> : <Save size={20} />}
-                  sx={{
-                    backgroundColor: colors.success,
-                    '&:hover': {
-                      backgroundColor: colors.success,
-                    },
-                  }}
+                  loading={isSaving}
+                  loadingText="Saving..."
+                  startIcon={!isSaving ? <Save size={20} /> : undefined}
                 >
-                  {isSaving ? 'Saving...' : 'Save to Database'}
+                  Save to Database
                 </Button>
               </Box>
             </CardContent>
@@ -519,12 +500,6 @@ export const UploadData: React.FC = () => {
           variant="contained"
           onClick={resetUpload}
           startIcon={<Upload size={20} />}
-          sx={{
-            backgroundColor: colors.primary,
-            '&:hover': {
-              backgroundColor: colors.primary,
-            },
-          }}
         >
           Upload Another Document
         </Button>

@@ -4,7 +4,6 @@ import {
   Card,
   CardContent,
   Typography,
-  Button,
   IconButton,
   Toolbar,
   CircularProgress,
@@ -13,6 +12,7 @@ import {
 import { ZoomIn, ZoomOut, Download, FullscreenExit, Fullscreen, OpenInNew } from '@mui/icons-material';
 import { colors } from '../config/colors';
 import { DocumentViewerSkeleton } from './ui/DocumentViewerSkeleton';
+import { Button } from './ui/Button';
 
 interface DocumentViewerWithMessagingProps {
   fileUrl: string;
@@ -167,12 +167,6 @@ export const DocumentViewerWithMessaging: React.FC<DocumentViewerWithMessagingPr
                 variant="contained"
                 startIcon={<OpenInNew />}
                 onClick={handleOpenInNewTab}
-                sx={{
-                  backgroundColor: colors.primary,
-                  '&:hover': {
-                    backgroundColor: colors.primary,
-                  },
-                }}
               >
                 Open in New Tab
               </Button>

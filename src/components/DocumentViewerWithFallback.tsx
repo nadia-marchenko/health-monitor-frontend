@@ -4,13 +4,13 @@ import {
   Card,
   CardContent,
   Typography,
-  Button,
   CircularProgress,
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
 import { OpenInNew, Download, Error as ErrorIcon, Visibility, GetApp } from '@mui/icons-material';
 import { DocumentViewer } from './DocumentViewer';
+import { Button } from './ui/Button';
 import { colors } from '../config/colors';
 
 interface DocumentViewerWithFallbackProps {
@@ -48,11 +48,11 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
           method: 'HEAD',
           credentials: 'include'
         });
-        
+
         if (!response.ok) {
           throw new Error(`Document not accessible: ${response.status}`);
         }
-        
+
         setIsLoading(false);
         setError(null);
       } catch (err: unknown) {
@@ -63,7 +63,7 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
         setViewMode('new-tab'); // Fallback to new tab
       }
     };
-    
+
     checkDocumentAccess();
   }, [fileUrl]);
 
@@ -107,14 +107,14 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
             onIframeError={handleIframeError}
           />
         );
-        
+
       case 'new-tab':
         return (
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
               height: 400,
               flexDirection: 'column',
               gap: 2,
@@ -133,25 +133,19 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
               variant="contained"
               startIcon={<OpenInNew />}
               onClick={handleOpenInNewTab}
-              sx={{
-                backgroundColor: colors.primary,
-                '&:hover': {
-                  backgroundColor: colors.primary,
-                },
-              }}
             >
               Open Again
             </Button>
           </Box>
         );
-        
+
       case 'download':
         return (
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
               height: 400,
               flexDirection: 'column',
               gap: 2,
@@ -170,18 +164,12 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
               variant="contained"
               startIcon={<Download />}
               onClick={handleDownload}
-              sx={{
-                backgroundColor: colors.primary,
-                '&:hover': {
-                  backgroundColor: colors.primary,
-                },
-              }}
             >
               Download
             </Button>
           </Box>
         );
-        
+
       default:
         return <div>Unknown view mode</div>;
     }
@@ -206,11 +194,11 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
     return (
       <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
               flexDirection: 'column',
               gap: 2,
               p: 3,
@@ -229,12 +217,6 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
                 variant="contained"
                 startIcon={<OpenInNew />}
                 onClick={handleOpenInNewTab}
-                sx={{
-                  backgroundColor: colors.primary,
-                  '&:hover': {
-                    backgroundColor: colors.primary,
-                  },
-                }}
               >
                 Open in New Tab
               </Button>
@@ -256,9 +238,9 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
     <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardContent sx={{ p: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* View Mode Controls */}
-        <Box 
-          sx={{ 
-            p: 2, 
+        <Box
+          sx={{
+            p: 2,
             borderBottom: `1px solid ${colors.gray[200]}`,
             backgroundColor: colors.gray[50]
           }}
@@ -271,7 +253,7 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
             exclusive
             onChange={(_, newMode) => newMode && setViewMode(newMode)}
             size="small"
-            sx={{ 
+            sx={{
               '& .MuiToggleButton-root': {
                 px: 2,
                 py: 0.5,
@@ -303,7 +285,7 @@ export const DocumentViewerWithFallback: React.FC<DocumentViewerWithFallbackProp
             </ToggleButton>
           </ToggleButtonGroup>
         </Box>
-        
+
         {/* Document Content */}
         <Box sx={{ flex: 1 }}>
           {renderContent()}

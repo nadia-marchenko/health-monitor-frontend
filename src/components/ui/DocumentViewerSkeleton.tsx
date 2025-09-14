@@ -1,7 +1,6 @@
 import React from 'react';
 import { Box, Card, CardContent } from '@mui/material';
 import { Skeleton } from './Skeleton';
-import { colors } from '../../config/colors';
 
 interface DocumentViewerSkeletonProps {
   height?: number | string;

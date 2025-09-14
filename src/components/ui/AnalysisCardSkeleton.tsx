@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Card, CardContent } from '@mui/material';
-import { Skeleton, SkeletonCard } from './Skeleton';
+import { Skeleton } from './Skeleton';
 import { colors } from '../../config/colors';
 
 interface AnalysisCardSkeletonProps {

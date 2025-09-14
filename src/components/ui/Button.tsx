@@ -2,15 +2,19 @@ import React from 'react';
 import {
   Button as MuiButton,
   ButtonProps as MuiButtonProps,
+  CircularProgress,
 } from '@mui/material';
 import { colors } from '../../config/colors';
 
-export interface ButtonProps extends Omit<MuiButtonProps, 'color'> {
-  variant?: 'contained' | 'outlined' | 'text';
-  color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error';
+export interface ButtonProps extends Omit<MuiButtonProps, 'color' | 'variant'> {
+  variant?: 'contained' | 'outlined' | 'text' | 'ghost';
+  color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'gray';
   size?: 'small' | 'medium' | 'large';
   loading?: boolean;
   fullWidth?: boolean;
+  loadingText?: string;
+  startIcon?: React.ReactNode;
+  endIcon?: React.ReactNode;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -20,6 +24,9 @@ export const Button: React.FC<ButtonProps> = ({
   size = 'medium',
   loading = false,
   disabled,
+  loadingText,
+  startIcon,
+  endIcon,
   sx,
   ...props
 }) => {
@@ -29,82 +36,188 @@ export const Button: React.FC<ButtonProps> = ({
       textTransform: 'none' as const,
       fontWeight: 500,
       transition: 'all 0.2s ease-in-out',
+      position: 'relative' as const,
+      overflow: 'hidden' as const,
     };
 
-    if (variant === 'contained') {
-      switch (color) {
+    const sizeStyles = {
+      small: {
+        minHeight: '32px',
+        padding: '6px 16px',
+        fontSize: '0.875rem',
+      },
+      medium: {
+        minHeight: '40px',
+        padding: '8px 20px',
+        fontSize: '0.9rem',
+      },
+      large: {
+        minHeight: '48px',
+        padding: '12px 24px',
+        fontSize: '1rem',
+      },
+    };
+
+    const getColorStyles = (colorVariant: string) => {
+      switch (colorVariant) {
         case 'primary':
           return {
-            ...baseStyles,
             backgroundColor: colors.primary,
             color: colors.white,
+            borderColor: colors.primary,
             '&:hover': {
-              backgroundColor: colors.secondary,
-              transform: 'translateY(-1px)',
-              boxShadow: `0 4px 12px ${colors.primary}40`,
+              backgroundColor: colors.primaryDark || colors.secondary,
             },
           };
         case 'secondary':
           return {
-            ...baseStyles,
             backgroundColor: colors.accent,
             color: colors.typography,
+            borderColor: colors.accent,
             '&:hover': {
               backgroundColor: colors.muted,
-              transform: 'translateY(-1px)',
             },
           };
         case 'success':
           return {
-            ...baseStyles,
             backgroundColor: colors.success,
             color: colors.white,
+            borderColor: colors.success,
             '&:hover': {
               backgroundColor: colors.success,
               filter: 'brightness(0.9)',
-              transform: 'translateY(-1px)',
+            },
+          };
+        case 'warning':
+          return {
+            backgroundColor: colors.warning,
+            color: colors.white,
+            borderColor: colors.warning,
+            '&:hover': {
+              backgroundColor: colors.warning,
+              filter: 'brightness(0.9)',
             },
           };
         case 'error':
           return {
-            ...baseStyles,
             backgroundColor: colors.error,
             color: colors.white,
+            borderColor: colors.error,
             '&:hover': {
               backgroundColor: colors.error,
               filter: 'brightness(0.9)',
-              transform: 'translateY(-1px)',
+            },
+          };
+        case 'gray':
+          return {
+            backgroundColor: colors.gray[100],
+            color: colors.gray[700],
+            borderColor: colors.gray[300],
+            '&:hover': {
+              backgroundColor: colors.gray[200],
+              borderColor: colors.gray[400],
             },
           };
         default:
-          return baseStyles;
+          return {};
       }
+    };
+
+    if (variant === 'contained') {
+      return {
+        ...baseStyles,
+        ...sizeStyles[size],
+        ...getColorStyles(color),
+        border: 'none',
+        '&:disabled': {
+          backgroundColor: colors.gray[300],
+          color: colors.gray[500],
+          boxShadow: 'none',
+        },
+      };
     }
 
     if (variant === 'outlined') {
-      switch (color) {
-        case 'primary':
-          return {
-            ...baseStyles,
-            borderColor: colors.primary,
-            color: colors.primary,
-            '&:hover': {
-              backgroundColor: `${colors.primary}10`,
-              borderColor: colors.primary,
-              transform: 'translateY(-1px)',
-            },
-          };
-        default:
-          return baseStyles;
-      }
+      return {
+        ...baseStyles,
+        ...sizeStyles[size],
+        backgroundColor: 'transparent',
+        border: `1px solid ${getColorStyles(color).borderColor || colors.gray[300]}`,
+        color: getColorStyles(color).color || colors.primary,
+        '&:hover': {
+          backgroundColor: `${getColorStyles(color).borderColor || colors.primary}10`,
+          borderColor: getColorStyles(color).borderColor || colors.primary,
+        },
+        '&:disabled': {
+          borderColor: colors.gray[300],
+          color: colors.gray[500],
+        },
+      };
+    }
+
+    if (variant === 'text') {
+      return {
+        ...baseStyles,
+        ...sizeStyles[size],
+        backgroundColor: 'transparent',
+        border: 'none',
+        color: getColorStyles(color).color || colors.primary,
+        '&:hover': {
+          backgroundColor: `${getColorStyles(color).borderColor || colors.primary}10`,
+        },
+        '&:disabled': {
+          color: colors.gray[500],
+        },
+      };
+    }
+
+    if (variant === 'ghost') {
+      return {
+        ...baseStyles,
+        ...sizeStyles[size],
+        backgroundColor: 'transparent',
+        border: 'none',
+        color: getColorStyles(color).color || colors.primary,
+        '&:hover': {
+          backgroundColor: `${getColorStyles(color).backgroundColor || colors.primary}05`,
+        },
+        '&:disabled': {
+          color: colors.gray[500],
+        },
+      };
     }
 
     return baseStyles;
   };
 
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <>
+          <CircularProgress
+            size={size === 'small' ? 16 : size === 'large' ? 24 : 20}
+            sx={{
+              color: variant === 'contained' ? 'inherit' : colors.primary,
+              mr: 1,
+            }}
+          />
+          {loadingText || 'Loading...'}
+        </>
+      );
+    }
+
+    return (
+      <>
+        {startIcon && <span style={{ marginRight: '8px' }}>{startIcon}</span>}
+        {children}
+        {endIcon && <span style={{ marginLeft: '8px' }}>{endIcon}</span>}
+      </>
+    );
+  };
+
   return (
     <MuiButton
-      variant={variant}
+      variant={variant === 'ghost' ? 'text' : variant}
       size={size}
       disabled={disabled || loading}
       sx={{
@@ -113,7 +226,7 @@ export const Button: React.FC<ButtonProps> = ({
       }}
       {...props}
     >
-      {loading ? 'Loading...' : children}
+      {renderContent()}
     </MuiButton>
   );
 };

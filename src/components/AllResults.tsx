@@ -11,17 +11,16 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Button,
   Chip,
 } from '@mui/material';
 import {
   Filter,
 } from 'lucide-react';
 import { Header } from './ui/Header';
-import { Loading } from './ui/Loading';
 import { LayoutSwitch } from './ui/LayoutSwitch';
 import { SkeletonGrid } from './ui/SkeletonGrid';
 import { Search } from './ui/Search';
+import { Button } from './ui/Button';
 import { HealthChart } from './charts/HealthChart';
 import { AnalysisCard } from './AnalysisCard';
 import { FiltersModal } from './FiltersModal';
@@ -209,16 +208,9 @@ export const AllResults: React.FC = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Button
                     variant="outlined"
+                    color="gray"
                     startIcon={<Filter size={20} />}
                     onClick={() => setFiltersModalOpen(true)}
-                    sx={{
-                      borderColor: colors.gray[300],
-                      color: colors.typography,
-                      '&:hover': {
-                        borderColor: colors.primary,
-                        backgroundColor: `${colors.primary}10`,
-                      }
-                    }}
                   >
                     Filters
                     {getActiveFiltersCount() > 0 && (
@@ -361,7 +353,7 @@ export const AllResults: React.FC = () => {
             )}
           </DialogContent>
           <DialogActions>
-            <Button onClick={handleCloseChart} sx={{ color: colors.primary }}>
+            <Button variant="outlined" onClick={handleCloseChart}>
               Close
             </Button>
           </DialogActions>

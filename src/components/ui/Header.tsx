@@ -8,12 +8,12 @@ import {
   MenuItem,
   Avatar,
   Box,
-  Button,
 } from '@mui/material';
 import { User, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { colors } from '../../config/colors';
+import { Button } from './Button';
 
 export const Header: React.FC = () => {
   const { user, logout } = useAuth();
@@ -65,7 +65,7 @@ export const Header: React.FC = () => {
 
         <Box sx={{ display: 'flex', gap: 1, mr: 2 }}>
           <Button
-            color="inherit"
+            variant="ghost"
             onClick={() => navigate('/dashboard')}
             sx={{
               color: location.pathname === '/dashboard' ? colors.primary : colors.typography,
@@ -75,7 +75,7 @@ export const Header: React.FC = () => {
             Dashboard
           </Button>
           <Button
-            color="inherit"
+            variant="ghost"
             onClick={() => navigate('/upload')}
             sx={{
               color: location.pathname === '/upload' ? colors.primary : colors.typography,
@@ -85,7 +85,7 @@ export const Header: React.FC = () => {
             Upload
           </Button>
           <Button
-            color="inherit"
+            variant="ghost"
             onClick={() => navigate('/add-analysis')}
             sx={{
               color: location.pathname === '/add-analysis' ? colors.primary : colors.typography,
@@ -95,7 +95,7 @@ export const Header: React.FC = () => {
             Add Analysis
           </Button>
           <Button
-            color="inherit"
+            variant="ghost"
             onClick={() => navigate('/all-results')}
             sx={{
               color: location.pathname === '/all-results' ? colors.primary : colors.typography,
@@ -105,7 +105,7 @@ export const Header: React.FC = () => {
             All Results
           </Button>
           <Button
-            color="inherit"
+            variant="ghost"
             onClick={() => navigate('/analysis-history')}
             sx={{
               color: location.pathname === '/analysis-history' ? colors.primary : colors.typography,
@@ -115,7 +115,7 @@ export const Header: React.FC = () => {
             History
           </Button>
           <Button
-            color="inherit"
+            variant="ghost"
             onClick={() => navigate('/profile')}
             sx={{
               color: location.pathname === '/profile' ? colors.primary : colors.typography,

@@ -8,13 +8,13 @@ import {
   Alert,
   IconButton,
   Toolbar,
-  Button,
 } from '@mui/material';
 import { ZoomIn, ZoomOut, Download, FullscreenExit, Fullscreen, Error, OpenInNew } from '@mui/icons-material';
 import { colors } from '../config/colors';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useDocumentAccess } from '../hooks/useDocumentAccess';
 import { DocumentViewerSkeleton } from './ui/DocumentViewerSkeleton';
+import { Button } from './ui/Button';
 
 interface DocumentViewerProps {
   fileUrl: string;
@@ -34,9 +34,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   const [loading, setLoading] = useState(true);
   const [zoom, setZoom] = useState(100);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [iframeError, setIframeError] = useState(false);
   const [numPages, setNumPages] = useState<number | null>(null);
-  const [pageNumber, setPageNumber] = useState<number>(1);
 
   // Use the custom hook for document access checking
   const { hasAccess, isLoading: accessLoading, error: accessError, checkAccess } = useDocumentAccess(fileUrl);
@@ -52,10 +50,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     }
   }, [accessLoading]);
 
-  // Reset iframe error and paging when URL changes
+  // Reset paging when URL changes
   useEffect(() => {
-    setIframeError(false);
-    setPageNumber(1);
     setNumPages(null);
   }, [fileUrl]);
 
@@ -206,12 +202,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               variant="contained"
               startIcon={<OpenInNew />}
               onClick={handleOpenInNewTab}
-              sx={{
-                backgroundColor: colors.primary,
-                '&:hover': {
-                  backgroundColor: colors.primary,
-                },
-              }}
             >
               Open in New Tab
             </Button>
@@ -225,7 +215,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             <Button
               variant="text"
               onClick={checkAccess}
-              sx={{ color: colors.primary }}
             >
               Retry Access Check
             </Button>
