@@ -182,7 +182,8 @@ export const Button: React.FC<ButtonProps> = ({
         border: 'none',
         color: colorStyles.borderColor || colors.primary, // Use border color for text color instead of text color
         '&:hover': {
-          backgroundColor: `${colorStyles.backgroundColor || colors.primary}05`,
+          backgroundColor: 'transparent',
+          color: colorStyles.backgroundColor || colors.primary,
         },
         '&:disabled': {
           color: colors.gray[500],

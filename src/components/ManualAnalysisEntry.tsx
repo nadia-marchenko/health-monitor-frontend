@@ -16,6 +16,7 @@ import { Button } from './ui/Button';
 import { Alert } from './ui/Alert';
 import { Header } from './ui/Header';
 import { colors } from '../config/colors';
+import { PATHS } from '../config/paths';
 import {
   ManualAnalysisRequest,
   AnalysisTypeSuggestion,
@@ -439,7 +440,7 @@ const ManualAnalysisEntry: React.FC = () => {
                 <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
                   <Button
                     variant="outlined"
-                    onClick={() => navigate('/dashboard')}
+                    onClick={() => navigate(PATHS.DASHBOARD)}
                     disabled={isSubmitting}
                   >
                     Cancel

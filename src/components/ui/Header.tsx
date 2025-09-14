@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { colors } from '../../config/colors';
 import { Button } from './Button';
+import { PATHS, NAVIGATION_ITEMS } from '../../config/paths';
 // Logo import - using public path
 
 export const Header: React.FC = () => {
@@ -37,7 +38,7 @@ export const Header: React.FC = () => {
 
   const handleProfileClick = () => {
     handleClose();
-    navigate('/profile');
+    navigate(PATHS.PROFILE);
   };
 
   return (
@@ -57,7 +58,7 @@ export const Header: React.FC = () => {
             cursor: 'pointer',
             flexGrow: 1,
           }}
-          onClick={() => navigate('/dashboard')}
+          onClick={() => navigate(PATHS.DASHBOARD)}
         >
           <img
             src="/logo.svg"
@@ -70,56 +71,22 @@ export const Header: React.FC = () => {
         </Box>
 
         <Box sx={{ display: 'flex', gap: 1, mr: 2 }}>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/dashboard')}
-            sx={{
-              color: location.pathname === '/dashboard' ? colors.primary : colors.typography,
-              fontWeight: location.pathname === '/dashboard' ? 600 : 400,
-            }}
-          >
-            Dashboard
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/upload')}
-            sx={{
-              color: location.pathname === '/upload' ? colors.primary : colors.typography,
-              fontWeight: location.pathname === '/upload' ? 600 : 400,
-            }}
-          >
-            Upload
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/add-analysis')}
-            sx={{
-              color: location.pathname === '/add-analysis' ? colors.primary : colors.typography,
-              fontWeight: location.pathname === '/add-analysis' ? 600 : 400,
-            }}
-          >
-            Add Analysis
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/all-results')}
-            sx={{
-              color: location.pathname === '/all-results' ? colors.primary : colors.typography,
-              fontWeight: location.pathname === '/all-results' ? 600 : 400,
-            }}
-          >
-            All Results
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/analysis-history')}
-            sx={{
-              color: location.pathname === '/analysis-history' ? colors.primary : colors.typography,
-              fontWeight: location.pathname === '/analysis-history' ? 600 : 400,
-            }}
-          >
-            History
-          </Button>
+          {NAVIGATION_ITEMS.map((item) => {
+            const isActive = location.pathname === item.path;
+            return (
+              <Button
+                key={item.path}
+                variant="ghost"
+                onClick={() => navigate(item.path)}
+                sx={{
+                  color: isActive ? colors.primary : colors.typography,
+                  fontWeight: isActive ? 600 : 400,
+                }}
+              >
+                {item.label}
+              </Button>
+            );
+          })}
         </Box>
 
         <Box

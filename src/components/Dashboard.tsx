@@ -19,44 +19,27 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Header } from './ui/Header';
 import { colors } from '../config/colors';
+import { DASHBOARD_FEATURES } from '../config/paths';
 // Logo import - using public path
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const features = [
-    {
-      title: 'Upload Health Documents',
-      description: 'Upload PDF files or images of your lab results and let AI extract the data',
-      icon: <Upload size={40} color={colors.primary} />,
-      path: '/upload',
-    },
-    {
-      title: 'Add Analysis Manually',
-      description: 'Enter your health analysis data manually with smart suggestions',
-      icon: <Plus size={40} color={colors.primary} />,
-      path: '/add-analysis',
-    },
-    {
-      title: 'View All Results',
-      description: 'Browse all your health analysis results with filtering and search',
-      icon: <BarChart3 size={40} color={colors.primary} />,
-      path: '/all-results',
-    },
-    {
-      title: 'Analysis History',
-      description: 'Track trends and view historical data for specific health metrics',
-      icon: <TrendingUp size={40} color={colors.primary} />,
-      path: '/analysis-history',
-    },
-    {
-      title: 'Profile & Settings',
-      description: 'Manage your account, update personal information, and change password',
-      icon: <User size={40} color={colors.primary} />,
-      path: '/profile',
-    },
-  ];
+  const features = DASHBOARD_FEATURES.map((feature, index) => {
+    const icons = [
+      <Upload size={40} color={colors.primary} />,
+      <Plus size={40} color={colors.primary} />,
+      <BarChart3 size={40} color={colors.primary} />,
+      <TrendingUp size={40} color={colors.primary} />,
+      <User size={40} color={colors.primary} />,
+    ];
+
+    return {
+      ...feature,
+      icon: icons[index],
+    };
+  });
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>

@@ -13,6 +13,7 @@ import { Profile } from '../components/Profile';
 import { UploadData } from '../components/UploadData';
 // @ts-ignore - temporary ignore for module resolution
 import ManualAnalysisEntry from '../components/ManualAnalysisEntry';
+import { PATHS } from './paths';
 
 type Accessibility = 'PUBLIC' | 'PRIVATE';
 
@@ -23,14 +24,14 @@ interface AppRouteConfig {
 }
 
 const routeConfigs: AppRouteConfig[] = [
-  { path: '/login', component: <SignIn />, accessibility: 'PUBLIC' },
-  { path: '/register', component: <SignUp />, accessibility: 'PUBLIC' },
-  { path: '/dashboard', component: <Dashboard />, accessibility: 'PRIVATE' },
-  { path: '/profile', component: <Profile />, accessibility: 'PRIVATE' },
-  { path: '/upload', component: <UploadData />, accessibility: 'PRIVATE' },
-  { path: '/add-analysis', component: <ManualAnalysisEntry />, accessibility: 'PRIVATE' },
-  { path: '/analysis-history', component: <AnalysisHistory />, accessibility: 'PRIVATE' },
-  { path: '/all-results', component: <AllResults />, accessibility: 'PRIVATE' },
+  { path: PATHS.LOGIN, component: <SignIn />, accessibility: 'PUBLIC' },
+  { path: PATHS.REGISTER, component: <SignUp />, accessibility: 'PUBLIC' },
+  { path: PATHS.DASHBOARD, component: <Dashboard />, accessibility: 'PRIVATE' },
+  { path: PATHS.PROFILE, component: <Profile />, accessibility: 'PRIVATE' },
+  { path: PATHS.UPLOAD, component: <UploadData />, accessibility: 'PRIVATE' },
+  { path: PATHS.ADD_ANALYSIS, component: <ManualAnalysisEntry />, accessibility: 'PRIVATE' },
+  { path: PATHS.ANALYSIS_HISTORY, component: <AnalysisHistory />, accessibility: 'PRIVATE' },
+  { path: PATHS.ALL_RESULTS, component: <AllResults />, accessibility: 'PRIVATE' },
 ];
 
 export const AppRoutes: React.FC = () => {
@@ -49,8 +50,8 @@ export const AppRoutes: React.FC = () => {
           }
         />
       ))}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path={PATHS.ROOT} element={<Navigate to={PATHS.DASHBOARD} replace />} />
+      <Route path="*" element={<Navigate to={PATHS.LOGIN} replace />} />
     </Routes>
   );
 };
