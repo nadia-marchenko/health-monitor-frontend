@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useImperativeHandle, forwardRef } from 'react';
 import {
   Box,
   Typography,
@@ -19,12 +19,24 @@ import { AnalysisHistory } from '../types/health';
 interface TotalAnalysisTrendProps {
   analysisTypeId: number;
   analysisName: string;
+  analysisType?: {
+    id: number;
+    name: string;
+    standard_unit: string;
+    reference_range_min?: number;
+    reference_range_max?: number;
+  };
 }
 
-export const TotalAnalysisTrend: React.FC<TotalAnalysisTrendProps> = ({
+export interface TotalAnalysisTrendRef {
+  openAddDataModal: () => void;
+}
+
+export const TotalAnalysisTrend = forwardRef<TotalAnalysisTrendRef, TotalAnalysisTrendProps>(({
   analysisTypeId,
   analysisName,
-}) => {
+  analysisType,
+}, ref) => {
   const [chartData, setChartData] = useState<AnalysisHistory | null>(null);
   const [chartLoading, setChartLoading] = useState(false);
   const [addDataModalOpen, setAddDataModalOpen] = useState(false);
@@ -65,7 +77,7 @@ export const TotalAnalysisTrend: React.FC<TotalAnalysisTrendProps> = ({
       await healthService.addManualDataPoint({
         analysis_type_id: analysisTypeId,
         value: parseFloat(newValue),
-        unit: 'mg/dL', // This should come from the analysis type
+        unit: analysisType?.standard_unit || 'mg/dL',
         test_date: newDate,
         notes: 'Manually added data point',
       });
@@ -84,28 +96,13 @@ export const TotalAnalysisTrend: React.FC<TotalAnalysisTrendProps> = ({
     }
   };
 
+  // Expose modal opening function to parent via ref
+  useImperativeHandle(ref, () => ({
+    openAddDataModal: () => setAddDataModalOpen(true)
+  }));
+
   return (
     <Box>
-      <Typography variant="h6" sx={{ mb: 2, color: colors.typography, fontWeight: 600 }}>
-        Total Analysis Trend
-      </Typography>
-
-      <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => setAddDataModalOpen(true)}
-          sx={{
-            backgroundColor: colors.primary,
-            '&:hover': {
-              backgroundColor: colors.primaryDark,
-            }
-          }}
-        >
-          Add Data
-        </Button>
-      </Box>
-
       {/* Chart - Always Visible */}
       <Box sx={{ mb: 2 }}>
         {chartLoading ? (
@@ -130,10 +127,23 @@ export const TotalAnalysisTrend: React.FC<TotalAnalysisTrendProps> = ({
         onClose={() => setAddDataModalOpen(false)}
         maxWidth="sm"
         fullWidth
+        disableScrollLock={true}
         PaperProps={{
           sx: {
             borderRadius: 2,
             backgroundColor: colors.background,
+            zIndex: 1600,
+            position: 'fixed',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+          }
+        }}
+        sx={{
+          zIndex: 1600,
+          '& .MuiBackdrop-root': {
+            backgroundColor: 'rgba(0, 0, 0, 0.3)',
+            zIndex: 1599,
           }
         }}
       >
@@ -197,4 +207,4 @@ export const TotalAnalysisTrend: React.FC<TotalAnalysisTrendProps> = ({
       </Dialog>
     </Box>
   );
-};
+});

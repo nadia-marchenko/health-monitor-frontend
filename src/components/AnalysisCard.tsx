@@ -5,38 +5,36 @@ import {
   Card,
   CardContent,
   IconButton,
-  Collapse,
   Chip,
-  Grid,
 } from '@mui/material';
 import {
-  ExpandMore,
-  ExpandLess,
   TrendingUp,
   TrendingDown,
-  Remove,
-} from '@mui/icons-material';
+  Minus,
+  Eye,
+  Pill,
+  Droplets,
+  Heart,
+  Activity,
+  Zap,
+  Brain,
+  Stethoscope,
+} from 'lucide-react';
 import { colors } from '../config/colors';
 import { AnalysisResult, AnalysisType } from '../types/health';
 import { healthService } from '../services/healthService';
-import { TotalAnalysisTrend } from './TotalAnalysisTrend';
-import { CurrentStatus } from './CurrentStatus';
-import { SixMonthProgress } from './SixMonthProgress';
-import { QuickTips } from './QuickTips';
 
 interface AnalysisCardProps {
   result: AnalysisResult;
   analysisType?: AnalysisType;
-  isExpanded: boolean;
-  onToggleExpanded: (id: number) => void;
+  onOpenDetail: (result: AnalysisResult, analysisType?: AnalysisType, trendData?: any) => void;
   layout?: 'single' | 'double';
 }
 
 export const AnalysisCard: React.FC<AnalysisCardProps> = ({
   result,
   analysisType,
-  isExpanded,
-  onToggleExpanded,
+  onOpenDetail,
   layout = 'single',
 }) => {
   const [trendData, setTrendData] = useState<{
@@ -72,29 +70,29 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
   }, [result.analysis_type_details.id]);
   const getAnalysisIcon = (analysisName: string) => {
     const name = analysisName.toLowerCase();
-    if (name.includes('cholesterol') || name.includes('lipid')) return '🧬';
-    if (name.includes('glucose') || name.includes('sugar')) return '🍯';
-    if (name.includes('blood pressure') || name.includes('bp')) return '🩸';
-    if (name.includes('hemoglobin') || name.includes('hgb')) return '🩸';
-    if (name.includes('vitamin') || name.includes('vit')) return '💊';
-    if (name.includes('protein')) return '🥩';
-    if (name.includes('iron') || name.includes('ferritin')) return '⚡';
-    if (name.includes('thyroid') || name.includes('tsh')) return '🦋';
-    if (name.includes('kidney') || name.includes('creatinine')) return '🫘';
-    if (name.includes('liver') || name.includes('alt') || name.includes('ast')) return '🫁';
-    return '🔬';
+    if (name.includes('cholesterol') || name.includes('lipid')) return <Heart size={20} />;
+    if (name.includes('glucose') || name.includes('sugar')) return <Droplets size={20} />;
+    if (name.includes('blood pressure') || name.includes('bp')) return <Activity size={20} />;
+    if (name.includes('hemoglobin') || name.includes('hgb')) return <Droplets size={20} />;
+    if (name.includes('vitamin') || name.includes('vit') || name.includes('folate') || name.includes('b12') || name.includes('d')) return <Pill size={20} />;
+    if (name.includes('protein')) return <Activity size={20} />;
+    if (name.includes('iron') || name.includes('ferritin')) return <Zap size={20} />;
+    if (name.includes('thyroid') || name.includes('tsh')) return <Brain size={20} />;
+    if (name.includes('kidney') || name.includes('creatinine')) return <Activity size={20} />;
+    if (name.includes('liver') || name.includes('alt') || name.includes('ast')) return <Activity size={20} />;
+    return <Stethoscope size={20} />;
   };
 
   const getTrendIcon = (direction: 'up' | 'down' | 'stable') => {
     switch (direction) {
       case 'up':
-        return <TrendingUp sx={{ color: colors.success, fontSize: 20 }} />;
+        return <TrendingUp size={20} color={colors.success} />;
       case 'down':
-        return <TrendingDown sx={{ color: colors.error, fontSize: 20 }} />;
+        return <TrendingDown size={20} color={colors.error} />;
       case 'stable':
-        return <Remove sx={{ color: colors.gray[500], fontSize: 20 }} />;
+        return <Minus size={20} color={colors.gray[500]} />;
       default:
-        return <Remove sx={{ color: colors.gray[500], fontSize: 20 }} />;
+        return <Minus size={20} color={colors.gray[500]} />;
     }
   };
 
@@ -109,9 +107,11 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
   return (
     <Card
       variant="outlined"
+      onClick={() => onOpenDetail(result, analysisType, trendData)}
       sx={{
         border: `1px solid ${colors.gray[200]}`,
         height: '100%',
+        cursor: 'pointer',
         '&:hover': {
           borderColor: colors.primary,
           boxShadow: `0 4px 12px ${colors.primary}20`,
@@ -123,9 +123,16 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
         {/* Header */}
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Typography sx={{ fontSize: '1.5rem' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: colors.primary,
+              }}
+            >
               {getAnalysisIcon(result.analysis_name)}
-            </Typography>
+            </Box>
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 600, color: colors.typography }}>
                 {result.analysis_name}
@@ -137,7 +144,10 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
           </Box>
           <IconButton
             size="small"
-            onClick={() => onToggleExpanded(result.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenDetail(result, analysisType, trendData);
+            }}
             sx={{
               color: colors.primary,
               '&:hover': {
@@ -145,7 +155,7 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
               }
             }}
           >
-            {isExpanded ? <ExpandLess /> : <ExpandMore />}
+            <Eye size={20} />
           </IconButton>
         </Box>
 
@@ -195,45 +205,6 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
             Optimal range: {analysisType.reference_range_min} - {analysisType.reference_range_max} {analysisType.standard_unit}
           </Typography>
         )}
-
-        {/* Expanded Details */}
-        <Collapse in={isExpanded}>
-          <Box sx={{ mt: 2, pt: 2, borderTop: `1px solid ${colors.gray[200]}` }}>
-            <Grid container spacing={2}>
-              {/* Total Analysis Trend */}
-              <Grid item xs={12} sm={layout === 'double' ? 12 : 6} md={layout === 'double' ? 12 : 6} lg={layout === 'double' ? 12 : 6}>
-                <TotalAnalysisTrend
-                  analysisTypeId={result.analysis_type_details.id}
-                  analysisName={result.analysis_name}
-                />
-              </Grid>
-
-              {/* Current Status */}
-              <Grid item xs={12} sm={layout === 'double' ? 12 : 6} md={layout === 'double' ? 12 : 6} lg={layout === 'double' ? 12 : 6}>
-                <CurrentStatus
-                  result={result}
-                  analysisType={analysisType}
-                />
-              </Grid>
-
-              {/* 6-Month Progress */}
-              <Grid item xs={12} sm={layout === 'double' ? 12 : 6} md={layout === 'double' ? 12 : 6} lg={layout === 'double' ? 12 : 6}>
-                <SixMonthProgress
-                  result={result}
-                  trendData={trendData}
-                />
-              </Grid>
-
-              {/* Quick Tips */}
-              <Grid item xs={12} sm={layout === 'double' ? 12 : 6} md={layout === 'double' ? 12 : 6} lg={layout === 'double' ? 12 : 6}>
-                <QuickTips
-                  analysisName={result.analysis_name}
-                  withinRange={withinRange}
-                />
-              </Grid>
-            </Grid>
-          </Box>
-        </Collapse>
       </CardContent>
     </Card>
   );

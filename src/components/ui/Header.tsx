@@ -10,7 +10,7 @@ import {
   Box,
   Button,
 } from '@mui/material';
-import { AccountCircle, ExitToApp } from '@mui/icons-material';
+import { User, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { colors } from '../../config/colors';
@@ -174,11 +174,11 @@ export const Header: React.FC = () => {
             onClose={handleClose}
           >
             <MenuItem onClick={handleProfileClick}>
-              <AccountCircle sx={{ mr: 1 }} />
+              <User size={20} style={{ marginRight: 8 }} />
               Profile
             </MenuItem>
             <MenuItem onClick={handleLogout}>
-              <ExitToApp sx={{ mr: 1 }} />
+              <LogOut size={20} style={{ marginRight: 8 }} />
               Logout
             </MenuItem>
           </Menu>

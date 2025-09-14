@@ -162,7 +162,7 @@ export const healthService = {
     message: string;
     analysis_result: any;
   }> => {
-    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/manual-data/`, data);
+    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/add-manual/`, data);
     return response.data;
   },
 };

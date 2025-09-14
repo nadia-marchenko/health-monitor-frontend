@@ -18,14 +18,15 @@ import {
 } from '@mui/material';
 import {
   Search,
-  FilterList,
-} from '@mui/icons-material';
+  Filter,
+} from 'lucide-react';
 import { Header } from './ui/Header';
 import { Loading } from './ui/Loading';
 import { LayoutSwitch } from './ui/LayoutSwitch';
 import { HealthChart } from './charts/HealthChart';
 import { AnalysisCard } from './AnalysisCard';
 import { FiltersModal } from './FiltersModal';
+import { DetailModal } from './DetailModal';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
 import { AnalysisType, AnalysisResult, HealthAnalysisFilters, AnalysisHistory } from '../types/health';
@@ -35,7 +36,12 @@ export const AllResults: React.FC = () => {
   const [results, setResults] = useState<AnalysisResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>('');
-  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
+
+  // Detail modal state
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [selectedResult, setSelectedResult] = useState<AnalysisResult | null>(null);
+  const [selectedAnalysisType, setSelectedAnalysisType] = useState<AnalysisType | undefined>(undefined);
+  const [selectedTrendData, setSelectedTrendData] = useState<any>(null);
 
   // Chart state (kept for potential future use)
   const [chartOpen, setChartOpen] = useState(false);
@@ -98,14 +104,18 @@ export const AllResults: React.FC = () => {
     return count;
   };
 
-  const toggleExpanded = (id: number) => {
-    const newExpanded = new Set(expandedItems);
-    if (newExpanded.has(id)) {
-      newExpanded.delete(id);
-    } else {
-      newExpanded.add(id);
-    }
-    setExpandedItems(newExpanded);
+  const handleOpenDetail = (result: AnalysisResult, analysisType?: AnalysisType, trendData?: any) => {
+    setSelectedResult(result);
+    setSelectedAnalysisType(analysisType);
+    setSelectedTrendData(trendData);
+    setDetailModalOpen(true);
+  };
+
+  const handleCloseDetail = () => {
+    setDetailModalOpen(false);
+    setSelectedResult(null);
+    setSelectedAnalysisType(undefined);
+    setSelectedTrendData(null);
   };
 
   // Removed unused handleOpenChart function since charts are now handled within AnalysisCard
@@ -125,7 +135,16 @@ export const AllResults: React.FC = () => {
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
       <Header />
 
-      <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
+      <Container
+        maxWidth="lg"
+        sx={{
+          py: 4,
+          pt: 16, // Increased top padding to ensure content is below header
+          transition: 'max-width 0.3s ease-in-out, margin 0.3s ease-in-out',
+          maxWidth: detailModalOpen ? { xs: 'lg', sm: 'calc(100% - 450px)' } : 'lg',
+          margin: detailModalOpen ? { xs: '0 auto', sm: '0 auto 0 0' } : '0 auto',
+        }}
+      >
         <Typography
           variant="h4"
           component="h1"
@@ -167,7 +186,7 @@ export const AllResults: React.FC = () => {
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <Search />
+                        <Search size={20} />
                       </InputAdornment>
                     ),
                   }}
@@ -178,7 +197,7 @@ export const AllResults: React.FC = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Button
                     variant="outlined"
-                    startIcon={<FilterList />}
+                    startIcon={<Filter size={20} />}
                     onClick={() => setFiltersModalOpen(true)}
                     sx={{
                       borderColor: colors.gray[300],
@@ -270,10 +289,7 @@ export const AllResults: React.FC = () => {
             {filteredResults.length > 0 ? (
               <Grid container spacing={2}>
                 {filteredResults.map((result) => {
-                  const isExpanded = expandedItems.has(result.id);
                   const analysisType = analysisTypes.find(type => type.id === result.analysis_type_details.id);
-
-                  // Trend data will be fetched within AnalysisCard component
 
                   return (
                     <Grid
@@ -288,8 +304,7 @@ export const AllResults: React.FC = () => {
                       <AnalysisCard
                         result={result}
                         analysisType={analysisType}
-                        isExpanded={isExpanded}
-                        onToggleExpanded={toggleExpanded}
+                        onOpenDetail={handleOpenDetail}
                         layout={layout}
                       />
                     </Grid>
@@ -348,6 +363,19 @@ export const AllResults: React.FC = () => {
           onFiltersChange={setFilters}
           analysisTypes={analysisTypes}
         />
+
+        {/* Detail Modal */}
+        {selectedResult && (
+          <DetailModal
+            open={detailModalOpen}
+            onClose={handleCloseDetail}
+            result={selectedResult}
+            analysisType={selectedAnalysisType}
+            trendData={selectedTrendData}
+            onAddData={() => { }}
+          />
+        )}
+
       </Container>
     </Box>
   );

@@ -5,9 +5,9 @@ import {
   Tooltip,
 } from '@mui/material';
 import {
-  ViewList,
-  ViewModule,
-} from '@mui/icons-material';
+  List,
+  Grid3X3,
+} from 'lucide-react';
 import { colors } from '../../config/colors';
 
 interface LayoutSwitchProps {
@@ -35,7 +35,7 @@ export const LayoutSwitch: React.FC<LayoutSwitchProps> = ({
             border: layout === 'single' ? `1px solid ${colors.primary}` : '1px solid transparent',
           }}
         >
-          <ViewList />
+          <List size={20} />
         </IconButton>
       </Tooltip>
 
@@ -53,7 +53,7 @@ export const LayoutSwitch: React.FC<LayoutSwitchProps> = ({
             border: layout === 'double' ? `1px solid ${colors.primary}` : '1px solid transparent',
           }}
         >
-          <ViewModule />
+          <Grid3X3 size={20} />
         </IconButton>
       </Tooltip>
     </Box>

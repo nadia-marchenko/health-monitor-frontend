@@ -18,24 +18,24 @@ import {
   IconButton,
   Collapse,
 } from '@mui/material';
-import { 
-  CloudUpload, 
-  Analytics, 
+import {
+  Upload,
+  BarChart3,
   CheckCircle,
-  Warning,
-  Psychology,
-  ExpandMore,
-  ExpandLess,
+  AlertTriangle,
+  Brain,
+  ChevronDown,
+  ChevronUp,
   Save,
-} from '@mui/icons-material';
+} from 'lucide-react';
 import { Header } from './ui/Header';
 import { DocumentViewerWithFallback } from './DocumentViewerWithFallback';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
-import { 
-  AnalysisType, 
-  UploadResponse, 
-  SaveAnalysisRequest 
+import {
+  AnalysisType,
+  UploadResponse,
+  SaveAnalysisRequest
 } from '../types/health';
 
 export const UploadData: React.FC = () => {
@@ -60,7 +60,7 @@ export const UploadData: React.FC = () => {
         console.error('Failed to load analysis types:', error);
       }
     };
-    
+
     loadAnalysisTypes();
   }, []);
 
@@ -69,24 +69,24 @@ export const UploadData: React.FC = () => {
     const allowedTypes = [
       'application/pdf',
       'image/jpeg',
-      'image/jpg', 
+      'image/jpg',
       'image/png',
       'image/tiff',
       'image/bmp'
     ];
-    
+
     const fileExtension = selectedFile.name.toLowerCase().split('.').pop();
     const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'tiff', 'bmp'];
-    
+
     if (!allowedTypes.includes(selectedFile.type) && !allowedExtensions.includes(fileExtension || '')) {
       return 'Only PDF and image files (JPEG, PNG, TIFF, BMP) are allowed';
     }
-    
+
     // Validate file size (10MB)
     if (selectedFile.size > 10 * 1024 * 1024) {
       return 'File size cannot exceed 10MB';
     }
-    
+
     return null;
   };
 
@@ -98,7 +98,7 @@ export const UploadData: React.FC = () => {
         setMessage({ type: 'error', text: validationError });
         return;
       }
-      
+
       setFile(selectedFile);
       setMessage(null);
       setUploadResponse(null);
@@ -119,15 +119,15 @@ export const UploadData: React.FC = () => {
       const response = await healthService.uploadDocument(file);
       setUploadResponse(response);
       setCurrentStep(1);
-      setMessage({ 
-        type: 'success', 
-        text: `Document uploaded and parsed successfully! Found ${response.total_results} analysis result(s). Please verify the data before saving.` 
+      setMessage({
+        type: 'success',
+        text: `Document uploaded and parsed successfully! Found ${response.total_results} analysis result(s). Please verify the data before saving.`
       });
     } catch (error: any) {
       console.error('Upload error:', error);
-      const errorMessage = error.response?.data?.detail || 
-                          error.response?.data?.file?.[0] || 
-                          'Failed to upload and process file. Please try again.';
+      const errorMessage = error.response?.data?.detail ||
+        error.response?.data?.file?.[0] ||
+        'Failed to upload and process file. Please try again.';
       setMessage({ type: 'error', text: errorMessage });
     } finally {
       setIsUploading(false);
@@ -136,13 +136,13 @@ export const UploadData: React.FC = () => {
 
   const handleAnalysisNameChange = (index: number, newName: string) => {
     if (!uploadResponse) return;
-    
+
     const updatedResults = [...uploadResponse.parsed_results];
     updatedResults[index] = {
       ...updatedResults[index],
       analysis_name: newName
     };
-    
+
     setUploadResponse({
       ...uploadResponse,
       parsed_results: updatedResults
@@ -172,13 +172,13 @@ export const UploadData: React.FC = () => {
       };
 
       await healthService.saveAnalysis(saveData);
-      
+
       setCurrentStep(2);
-      setMessage({ 
-        type: 'success', 
-        text: `Analysis results saved successfully! ${uploadResponse.total_results} result(s) have been added to your health database.` 
+      setMessage({
+        type: 'success',
+        text: `Analysis results saved successfully! ${uploadResponse.total_results} result(s) have been added to your health database.`
       });
-      
+
       // Reset form after a delay
       setTimeout(() => {
         setFile(null);
@@ -189,9 +189,9 @@ export const UploadData: React.FC = () => {
       }, 3000);
     } catch (error: any) {
       console.error('Save error:', error);
-      const errorMessage = error.response?.data?.error || 
-                          error.response?.data?.detail || 
-                          'Failed to save results. Please try again.';
+      const errorMessage = error.response?.data?.error ||
+        error.response?.data?.detail ||
+        'Failed to save results. Please try again.';
       setMessage({ type: 'error', text: errorMessage });
     } finally {
       setIsSaving(false);
@@ -232,8 +232,8 @@ export const UploadData: React.FC = () => {
             </Typography>
 
             {message && (
-              <Alert 
-                severity={message.type} 
+              <Alert
+                severity={message.type}
                 sx={{ mb: 3 }}
                 onClose={() => setMessage(null)}
               >
@@ -254,7 +254,7 @@ export const UploadData: React.FC = () => {
                 <Button
                   variant="outlined"
                   component="span"
-                  startIcon={<CloudUpload />}
+                  startIcon={<Upload size={20} />}
                   disabled={isUploading}
                   sx={{
                     borderColor: colors.primary,
@@ -284,7 +284,7 @@ export const UploadData: React.FC = () => {
               variant="contained"
               onClick={handleUpload}
               disabled={!file || isUploading}
-              startIcon={isUploading ? <CircularProgress size={20} /> : <Analytics />}
+              startIcon={isUploading ? <CircularProgress size={20} /> : <BarChart3 size={20} />}
               sx={{
                 backgroundColor: colors.primary,
                 '&:hover': {
@@ -361,7 +361,7 @@ export const UploadData: React.FC = () => {
                 <Typography variant="h6" sx={{ color: colors.primary }}>
                   Verify Parsed Results
                 </Typography>
-                <Chip 
+                <Chip
                   label={`${uploadResponse.total_results} result(s)`}
                   color="primary"
                   variant="outlined"
@@ -375,7 +375,7 @@ export const UploadData: React.FC = () => {
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {uploadResponse.parsed_results.map((result, index) => {
                   const isExpanded = expandedItems.has(index);
-                  
+
                   return (
                     <Card key={index} variant="outlined" sx={{ border: `1px solid ${colors.gray[200]}` }}>
                       <CardContent sx={{ pb: 1 }}>
@@ -383,15 +383,15 @@ export const UploadData: React.FC = () => {
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             {result.ai_verification.verified ? (
-                              <CheckCircle sx={{ color: colors.success, fontSize: 20 }} />
+                              <CheckCircle size={20} color={colors.success} />
                             ) : (
-                              <Warning sx={{ color: colors.warning, fontSize: 20 }} />
+                              <AlertTriangle size={20} color={colors.warning} />
                             )}
                             <TextField
                               size="small"
                               value={result.analysis_name}
                               onChange={(e) => handleAnalysisNameChange(index, e.target.value)}
-                              sx={{ 
+                              sx={{
                                 minWidth: 200,
                                 '& .MuiOutlinedInput-root': {
                                   fontSize: '0.875rem',
@@ -401,7 +401,7 @@ export const UploadData: React.FC = () => {
                             />
                           </Box>
                           <IconButton size="small" onClick={() => toggleExpanded(index)}>
-                            {isExpanded ? <ExpandLess /> : <ExpandMore />}
+                            {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                           </IconButton>
                         </Box>
 
@@ -410,9 +410,9 @@ export const UploadData: React.FC = () => {
                           <Typography variant="h6" sx={{ fontWeight: 600 }}>
                             {result.value} {result.unit}
                           </Typography>
-                          
+
                           <Chip
-                            icon={<Psychology sx={{ fontSize: 16 }} />}
+                            icon={<Brain size={16} />}
                             label={`${(result.ai_verification.confidence * 100).toFixed(0)}%`}
                             size="small"
                             sx={{
@@ -439,16 +439,16 @@ export const UploadData: React.FC = () => {
                                 </Typography>
                               </Alert>
                             )}
-                            
+
                             <Typography variant="body2" color="text.secondary">
                               <strong>Raw Text:</strong> {result.raw_text}
                             </Typography>
-                            
+
                             {result.ai_verification.suggested_name !== result.analysis_name && (
                               <Alert severity="info" sx={{ py: 0 }}>
                                 <Typography variant="body2">
                                   <strong>AI Suggestion:</strong> {result.ai_verification.suggested_name}
-                                  {result.ai_verification.suggested_unit !== result.unit && 
+                                  {result.ai_verification.suggested_unit !== result.unit &&
                                     ` (${result.ai_verification.suggested_unit})`
                                   }
                                 </Typography>
@@ -467,7 +467,7 @@ export const UploadData: React.FC = () => {
                 <Button
                   variant="outlined"
                   onClick={resetUpload}
-                  startIcon={<CloudUpload />}
+                  startIcon={<Upload size={20} />}
                 >
                   Upload Another Document
                 </Button>
@@ -475,7 +475,7 @@ export const UploadData: React.FC = () => {
                   variant="contained"
                   onClick={handleSaveResults}
                   disabled={isSaving}
-                  startIcon={isSaving ? <CircularProgress size={20} /> : <Save />}
+                  startIcon={isSaving ? <CircularProgress size={20} /> : <Save size={20} />}
                   sx={{
                     backgroundColor: colors.success,
                     '&:hover': {
@@ -508,7 +508,7 @@ export const UploadData: React.FC = () => {
   const renderSuccessStep = () => (
     <Card>
       <CardContent sx={{ p: 4, textAlign: 'center' }}>
-        <CheckCircle sx={{ fontSize: 64, color: colors.success, mb: 2 }} />
+        <CheckCircle size={64} color={colors.success} style={{ marginBottom: 16 }} />
         <Typography variant="h5" sx={{ mb: 2, color: colors.success }}>
           Analysis Results Saved Successfully!
         </Typography>
@@ -518,7 +518,7 @@ export const UploadData: React.FC = () => {
         <Button
           variant="contained"
           onClick={resetUpload}
-          startIcon={<CloudUpload />}
+          startIcon={<Upload size={20} />}
           sx={{
             backgroundColor: colors.primary,
             '&:hover': {
@@ -535,7 +535,7 @@ export const UploadData: React.FC = () => {
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
       <Header />
-      
+
       <Container maxWidth="xl" sx={{ py: 4, mt: 8 }}>
         <Typography
           variant="h4"
@@ -587,8 +587,8 @@ export const UploadData: React.FC = () => {
         {/* Global message display */}
         {message && currentStep !== 2 && (
           <Box sx={{ mt: 3 }}>
-            <Alert 
-              severity={message.type} 
+            <Alert
+              severity={message.type}
               onClose={() => setMessage(null)}
             >
               {message.text}

@@ -145,10 +145,6 @@ export const QuickTips: React.FC<QuickTipsProps> = ({
 
   return (
     <Box>
-      <Typography variant="h6" sx={{ mb: 2, color: colors.typography, fontWeight: 600 }}>
-        Quick Tips
-      </Typography>
-
       <List sx={{ p: 0 }}>
         {tips.map((tip, index) => (
           <ListItem key={index} sx={{ px: 0, py: 0.5 }}>

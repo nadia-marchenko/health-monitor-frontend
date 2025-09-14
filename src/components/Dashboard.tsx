@@ -9,12 +9,12 @@ import {
   CardActionArea,
 } from '@mui/material';
 import {
-  CloudUpload,
-  Assessment,
-  Timeline,
-  AccountCircle,
-  AddCircle,
-} from '@mui/icons-material';
+  Upload,
+  BarChart3,
+  TrendingUp,
+  User,
+  Plus,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Header } from './ui/Header';
@@ -28,31 +28,31 @@ export const Dashboard: React.FC = () => {
     {
       title: 'Upload Health Documents',
       description: 'Upload PDF files or images of your lab results and let AI extract the data',
-      icon: <CloudUpload sx={{ fontSize: 40, color: colors.primary }} />,
+      icon: <Upload size={40} color={colors.primary} />,
       path: '/upload',
     },
     {
       title: 'Add Analysis Manually',
       description: 'Enter your health analysis data manually with smart suggestions',
-      icon: <AddCircle sx={{ fontSize: 40, color: colors.primary }} />,
+      icon: <Plus size={40} color={colors.primary} />,
       path: '/add-analysis',
     },
     {
       title: 'View All Results',
       description: 'Browse all your health analysis results with filtering and search',
-      icon: <Assessment sx={{ fontSize: 40, color: colors.primary }} />,
+      icon: <BarChart3 size={40} color={colors.primary} />,
       path: '/all-results',
     },
     {
       title: 'Analysis History',
       description: 'Track trends and view historical data for specific health metrics',
-      icon: <Timeline sx={{ fontSize: 40, color: colors.primary }} />,
+      icon: <TrendingUp size={40} color={colors.primary} />,
       path: '/analysis-history',
     },
     {
       title: 'Profile & Settings',
       description: 'Manage your account, update personal information, and change password',
-      icon: <AccountCircle sx={{ fontSize: 40, color: colors.primary }} />,
+      icon: <User size={40} color={colors.primary} />,
       path: '/profile',
     },
   ];

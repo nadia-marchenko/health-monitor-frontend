@@ -61,10 +61,6 @@ export const SixMonthProgress: React.FC<SixMonthProgressProps> = ({
 
   return (
     <Box>
-      <Typography variant="h6" sx={{ mb: 2, color: colors.typography, fontWeight: 600 }}>
-        6-Month Progress
-      </Typography>
-
       {trendData ? (
         <Box>
           {/* Trend Indicator */}

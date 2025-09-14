@@ -8,6 +8,7 @@ import {
   Title,
   Tooltip,
   Legend,
+  Filler,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { Box, Card, CardContent, Typography } from '@mui/material';
@@ -21,7 +22,8 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  Filler
 );
 
 interface HealthChartProps {
@@ -38,35 +40,45 @@ export const HealthChart: React.FC<HealthChartProps> = ({
   );
 
   const chartData = {
-    labels: sortedHistory.map(item => new Date(item.test_date).toLocaleDateString()),
+    labels: sortedHistory.map(item => item.test_date),
     datasets: [
       {
         label: `${historyData.analysis_type.name} (${historyData.analysis_type.standard_unit})`,
         data: sortedHistory.map(item => item.value),
         borderColor: colors.primary,
-        backgroundColor: `${colors.primary}20`,
-        tension: 0.1,
+        backgroundColor: `${colors.primary}15`,
+        fill: true,
+        tension: 0.4,
         pointBackgroundColor: colors.primary,
         pointBorderColor: colors.white,
-        pointBorderWidth: 2,
-        pointRadius: 6,
+        pointBorderWidth: 3,
+        pointRadius: 8,
+        pointHoverRadius: 10,
+        pointHoverBackgroundColor: colors.primary,
+        pointHoverBorderColor: colors.white,
+        pointHoverBorderWidth: 3,
+        borderWidth: 3,
       },
-      // Reference range lines
+      // Reference range lines - more subtle styling
       {
         label: 'Reference Range Min',
         data: Array(sortedHistory.length).fill(historyData.analysis_type.reference_range_min),
         borderColor: colors.warning,
-        borderDash: [5, 5],
+        borderDash: [8, 4],
         pointRadius: 0,
         backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointHoverRadius: 0,
       },
       {
         label: 'Reference Range Max',
         data: Array(sortedHistory.length).fill(historyData.analysis_type.reference_range_max),
         borderColor: colors.warning,
-        borderDash: [5, 5],
+        borderDash: [8, 4],
         pointRadius: 0,
         backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointHoverRadius: 0,
       }
     ]
   };
@@ -74,37 +86,68 @@ export const HealthChart: React.FC<HealthChartProps> = ({
   const options = {
     responsive: true,
     maintainAspectRatio: false,
+    interaction: {
+      intersect: false,
+      mode: 'index' as const,
+    },
     plugins: {
       legend: {
-        position: 'top' as const,
-        labels: {
-          color: colors.typography,
-          font: {
-            family: 'Inter',
-          }
-        }
+        display: false, // Remove the legend completely
       },
       title: {
-        display: true,
-        text: `${historyData.analysis_type.name} Trend`,
-        color: colors.typography,
-        font: {
-          family: 'Inter',
-          size: 16,
-          weight: 600,
-        }
+        display: false, // Remove the title as it's redundant
       },
       tooltip: {
-        backgroundColor: colors.white,
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
         titleColor: colors.typography,
         bodyColor: colors.typography,
         borderColor: colors.gray[200],
         borderWidth: 1,
+        borderRadius: 12,
+        padding: 12,
         titleFont: {
           family: 'Inter',
+          size: 14,
+          weight: 600,
         },
         bodyFont: {
           family: 'Inter',
+          size: 13,
+        },
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
+        displayColors: false,
+        callbacks: {
+          title: function (context: any) {
+            if (context && context.length > 0 && context[0].label) {
+              try {
+                const date = new Date(context[0].label);
+                if (!isNaN(date.getTime())) {
+                  return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                  });
+                }
+              } catch (error) {
+                console.warn('Date parsing error:', error);
+              }
+            }
+            return context && context.length > 0 ? context[0].label : '';
+          },
+          label: function (context: any) {
+            if (!context || context.parsed === undefined) {
+              return '';
+            }
+
+            const dataset = context.dataset;
+            const value = context.parsed.y;
+            const unit = historyData.analysis_type.standard_unit;
+
+            if (dataset.label && dataset.label.includes('Reference Range')) {
+              return `${dataset.label}: ${value} ${unit}`;
+            }
+            return `${historyData.analysis_type.name}: ${value} ${unit}`;
+          }
         }
       }
     },
@@ -114,19 +157,27 @@ export const HealthChart: React.FC<HealthChartProps> = ({
         title: {
           display: true,
           text: historyData.analysis_type.standard_unit,
-          color: colors.typography,
-          font: {
-            family: 'Inter',
-          }
-        },
-        ticks: {
           color: colors.gray[600],
           font: {
             family: 'Inter',
+            size: 12,
+            weight: 500,
           }
         },
+        ticks: {
+          color: colors.gray[500],
+          font: {
+            family: 'Inter',
+            size: 11,
+          },
+          padding: 8,
+        },
         grid: {
-          color: colors.gray[200],
+          color: colors.gray[100],
+          drawBorder: false,
+        },
+        border: {
+          display: false,
         }
       },
       x: {
@@ -134,14 +185,38 @@ export const HealthChart: React.FC<HealthChartProps> = ({
           display: false,
         },
         ticks: {
-          color: colors.gray[600],
+          color: colors.gray[500],
           font: {
             family: 'Inter',
+            size: 11,
+          },
+          padding: 8,
+          maxRotation: 45,
+          minRotation: 0,
+          callback: function (value: any, index: number) {
+            const date = new Date(sortedHistory[index]?.test_date);
+            if (!isNaN(date.getTime())) {
+              return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric'
+              });
+            }
+            return '';
           }
         },
         grid: {
-          color: colors.gray[200],
+          display: false,
+        },
+        border: {
+          display: false,
         }
+      }
+    },
+    elements: {
+      point: {
+        hoverBackgroundColor: colors.primary,
+        hoverBorderColor: colors.white,
+        hoverBorderWidth: 3,
       }
     }
   };
@@ -159,9 +234,16 @@ export const HealthChart: React.FC<HealthChartProps> = ({
   }
 
   return (
-    <Card>
-      <CardContent>
-        <Box sx={{ height: height }}>
+    <Card
+      sx={{
+        borderRadius: 3,
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+        border: 'none',
+        overflow: 'hidden',
+      }}
+    >
+      <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
+        <Box sx={{ height: height, position: 'relative' }}>
           <Line data={chartData} options={options} />
         </Box>
       </CardContent>

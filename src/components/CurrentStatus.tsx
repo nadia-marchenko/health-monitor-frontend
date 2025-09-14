@@ -47,10 +47,6 @@ export const CurrentStatus: React.FC<CurrentStatusProps> = ({
 
   return (
     <Box>
-      <Typography variant="h6" sx={{ mb: 2, color: colors.typography, fontWeight: 600 }}>
-        Current Status
-      </Typography>
-
       {/* Status Indicator */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
         {getStatusIcon()}
