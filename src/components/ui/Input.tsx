@@ -67,7 +67,7 @@ export const Input: React.FC<InputProps> = ({
 
   const inputStyles = {
     '& .MuiOutlinedInput-root': {
-      borderRadius: '16px', // More rounded
+      borderRadius: '10px', // More rounded
       backgroundColor: colors.white,
       ...getSizeStyles(size)['& .MuiOutlinedInput-root'],
       '& fieldset': {
