@@ -434,10 +434,6 @@ const ManualAnalysisEntry: React.FC = () => {
                 />
               </Grid>
 
-              <Grid item xs={12}>
-                <Divider sx={{ my: 2 }} />
-              </Grid>
-
               {/* Submit Button */}
               <Grid item xs={12}>
                 <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>

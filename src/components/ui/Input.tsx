@@ -87,6 +87,10 @@ export const Input: React.FC<InputProps> = ({
     '& .MuiInputLabel-root': {
       color: colors.gray[600],
       ...getSizeStyles(size)['& .MuiInputLabel-root'],
+      transform: 'translate(14px, 50%)',
+      '&.MuiInputLabel-shrink': {
+        transform: 'translate(14px, -9px) scale(0.75)',
+      },
       '&.Mui-focused': {
         color: colors.primary,
       },
@@ -102,6 +106,8 @@ export const Input: React.FC<InputProps> = ({
     },
     '& .MuiOutlinedInput-input': {
       color: colors.typography,
+      display: 'flex',
+      alignItems: 'center',
       '&::placeholder': {
         color: colors.gray[400],
         opacity: 1,
