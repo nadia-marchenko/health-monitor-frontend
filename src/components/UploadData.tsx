@@ -12,7 +12,6 @@ import {
   Stepper,
   Step,
   StepLabel,
-  TextField,
   Chip,
   Divider,
   IconButton,
@@ -30,6 +29,7 @@ import {
 } from 'lucide-react';
 import { Header } from './ui/Header';
 import { DocumentViewerWithFallback } from './DocumentViewerWithFallback';
+import { Input } from './ui/Input';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
 import {
@@ -387,7 +387,7 @@ export const UploadData: React.FC = () => {
                             ) : (
                               <AlertTriangle size={20} color={colors.warning} />
                             )}
-                            <TextField
+                            <Input
                               size="small"
                               value={result.analysis_name}
                               onChange={(e) => handleAnalysisNameChange(index, e.target.value)}

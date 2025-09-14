@@ -7,8 +7,6 @@ import {
   CardContent,
   Grid,
   Alert,
-  TextField,
-  InputAdornment,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -17,13 +15,13 @@ import {
   Chip,
 } from '@mui/material';
 import {
-  Search,
   Filter,
 } from 'lucide-react';
 import { Header } from './ui/Header';
 import { Loading } from './ui/Loading';
 import { LayoutSwitch } from './ui/LayoutSwitch';
 import { SkeletonGrid } from './ui/SkeletonGrid';
+import { Search } from './ui/Search';
 import { HealthChart } from './charts/HealthChart';
 import { AnalysisCard } from './AnalysisCard';
 import { FiltersModal } from './FiltersModal';
@@ -199,18 +197,11 @@ export const AllResults: React.FC = () => {
           <CardContent>
             <Grid container spacing={2} alignItems="center">
               <Grid item xs={12} sm={6} md={4}>
-                <TextField
-                  fullWidth
+                <Search
                   placeholder="Search analyses..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Search size={20} />
-                      </InputAdornment>
-                    ),
-                  }}
+                  size="medium"
                 />
               </Grid>
 

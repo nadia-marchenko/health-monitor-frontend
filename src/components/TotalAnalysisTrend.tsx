@@ -7,7 +7,6 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField,
   Alert,
 } from '@mui/material';
 import { Add } from '@mui/icons-material';
@@ -15,6 +14,7 @@ import { colors } from '../config/colors';
 import { HealthChart } from './charts/HealthChart';
 import { healthService } from '../services/healthService';
 import { AnalysisHistory } from '../types/health';
+import { Input } from './ui/Input';
 
 interface TotalAnalysisTrendProps {
   analysisTypeId: number;
@@ -156,26 +156,26 @@ export const TotalAnalysisTrend = forwardRef<TotalAnalysisTrendRef, TotalAnalysi
               <Alert severity="error">{error}</Alert>
             )}
 
-            <TextField
+            <Input
               label="Value"
               type="number"
               value={newValue}
               onChange={(e) => setNewValue(e.target.value)}
-              fullWidth
               required
               placeholder="Enter the measurement value"
+              size="medium"
             />
 
-            <TextField
+            <Input
               label="Date"
               type="date"
               value={newDate}
               onChange={(e) => setNewDate(e.target.value)}
-              fullWidth
               required
               InputLabelProps={{
                 shrink: true,
               }}
+              size="medium"
             />
           </Box>
         </DialogContent>
