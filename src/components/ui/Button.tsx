@@ -138,15 +138,16 @@ export const Button: React.FC<ButtonProps> = ({
     }
 
     if (variant === 'outlined') {
+      const colorStyles = getColorStyles(color);
       return {
         ...baseStyles,
         ...sizeStyles[size],
         backgroundColor: 'transparent',
-        border: `1px solid ${getColorStyles(color).borderColor || colors.gray[300]}`,
-        color: getColorStyles(color).color || colors.primary,
+        border: `1px solid ${colorStyles.borderColor || colors.gray[300]}`,
+        color: colorStyles.borderColor || colors.primary, // Use border color for text color instead of text color
         '&:hover': {
-          backgroundColor: `${getColorStyles(color).borderColor || colors.primary}10`,
-          borderColor: getColorStyles(color).borderColor || colors.primary,
+          backgroundColor: `${colorStyles.borderColor || colors.primary}10`,
+          borderColor: colorStyles.borderColor || colors.primary,
         },
         '&:disabled': {
           borderColor: colors.gray[300],
@@ -156,14 +157,15 @@ export const Button: React.FC<ButtonProps> = ({
     }
 
     if (variant === 'text') {
+      const colorStyles = getColorStyles(color);
       return {
         ...baseStyles,
         ...sizeStyles[size],
         backgroundColor: 'transparent',
         border: 'none',
-        color: getColorStyles(color).color || colors.primary,
+        color: colorStyles.borderColor || colors.primary, // Use border color for text color instead of text color
         '&:hover': {
-          backgroundColor: `${getColorStyles(color).borderColor || colors.primary}10`,
+          backgroundColor: `${colorStyles.borderColor || colors.primary}10`,
         },
         '&:disabled': {
           color: colors.gray[500],
@@ -172,14 +174,15 @@ export const Button: React.FC<ButtonProps> = ({
     }
 
     if (variant === 'ghost') {
+      const colorStyles = getColorStyles(color);
       return {
         ...baseStyles,
         ...sizeStyles[size],
         backgroundColor: 'transparent',
         border: 'none',
-        color: getColorStyles(color).color || colors.primary,
+        color: colorStyles.borderColor || colors.primary, // Use border color for text color instead of text color
         '&:hover': {
-          backgroundColor: `${getColorStyles(color).backgroundColor || colors.primary}05`,
+          backgroundColor: `${colorStyles.backgroundColor || colors.primary}05`,
         },
         '&:disabled': {
           color: colors.gray[500],
