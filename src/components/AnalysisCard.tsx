@@ -39,7 +39,7 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
 }) => {
   const [trendData, setTrendData] = useState<{
     percentageChange: number;
-    direction: 'up' | 'down' | 'stable';
+    direction: 'up' | 'down' | 'stable' | 'insufficient_data';
   } | null>(null);
   const [trendLoading, setTrendLoading] = useState(false);
 
@@ -59,7 +59,7 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
         // Set fallback trend data if API fails
         setTrendData({
           percentageChange: 0,
-          direction: 'stable',
+          direction: 'insufficient_data',
         });
       } finally {
         setTrendLoading(false);
@@ -83,7 +83,7 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
     return <Stethoscope size={20} />;
   };
 
-  const getTrendIcon = (direction: 'up' | 'down' | 'stable') => {
+  const getTrendIcon = (direction: 'up' | 'down' | 'stable' | 'insufficient_data') => {
     switch (direction) {
       case 'up':
         return <TrendingUp size={20} color={colors.success} />;
@@ -91,6 +91,8 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
         return <TrendingDown size={20} color={colors.error} />;
       case 'stable':
         return <Minus size={20} color={colors.gray[500]} />;
+      case 'insufficient_data':
+        return <Minus size={20} color={colors.gray[400]} />;
       default:
         return <Minus size={20} color={colors.gray[500]} />;
     }
@@ -182,7 +184,7 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
             <Typography variant="body2" sx={{ color: colors.gray[500] }}>
               Loading trend...
             </Typography>
-          ) : trendData ? (
+          ) : trendData && trendData.direction !== 'insufficient_data' ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               {getTrendIcon(trendData.direction)}
               <Typography

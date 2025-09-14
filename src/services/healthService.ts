@@ -144,10 +144,10 @@ export const healthService = {
     previous_value: number;
     previous_date: string;
     percentage_change: number;
-    direction: 'up' | 'down' | 'stable';
+    direction: 'up' | 'down' | 'stable' | 'insufficient_data';
     trend_period: string;
   }> => {
-    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/trend/${analysisTypeId}/`);
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/analysis-results/${analysisTypeId}/trend/`);
     return response.data;
   },
 
