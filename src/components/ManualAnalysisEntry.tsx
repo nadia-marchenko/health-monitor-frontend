@@ -263,7 +263,7 @@ const ManualAnalysisEntry: React.FC = () => {
           Enter your health analysis data manually with smart suggestions for analysis types and reference ranges.
         </Typography>
 
-        <Paper elevation={2} sx={{ p: 4, borderRadius: 3 }}>
+        <Paper elevation={2} sx={{ p: 4, borderRadius: 1.25 }}>
           <Typography variant="h6" gutterBottom sx={{ color: colors.typography, mb: 3 }}>
             Enter your health analysis data
           </Typography>
