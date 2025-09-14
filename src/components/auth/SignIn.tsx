@@ -118,6 +118,7 @@ export const SignIn: React.FC = () => {
               marginBottom: 1,
               color: colors.typography,
               fontWeight: 700,
+              fontFamily: 'Space Grotesk, system-ui, sans-serif',
             }}
           >
             Welcome Back
@@ -129,6 +130,7 @@ export const SignIn: React.FC = () => {
               textAlign: 'center',
               marginBottom: 3,
               color: colors.muted,
+              fontFamily: 'Inter, system-ui, sans-serif',
             }}
           >
             Sign in to your Health Monitor account
@@ -175,13 +177,13 @@ export const SignIn: React.FC = () => {
             </Button>
 
             <Divider sx={{ my: 2 }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                 or
               </Typography>
             </Divider>
 
             <Box sx={{ textAlign: 'center' }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                 Don't have an account?{' '}
                 <Link
                   component={RouterLink}
@@ -190,6 +192,7 @@ export const SignIn: React.FC = () => {
                     color: colors.primary,
                     textDecoration: 'none',
                     fontWeight: 500,
+                    fontFamily: 'Inter, system-ui, sans-serif',
                     '&:hover': {
                       textDecoration: 'underline',
                     },

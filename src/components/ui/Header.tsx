@@ -138,6 +138,7 @@ export const Header: React.FC = () => {
             sx={{
               color: colors.typography,
               display: { xs: 'none', sm: 'block' },
+              fontFamily: 'Inter, system-ui, sans-serif',
             }}
           >
             Welcome, {user?.first_name}

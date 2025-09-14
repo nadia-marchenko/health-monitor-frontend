@@ -22,7 +22,7 @@ export const Profile: React.FC = () => {
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
       <Header />
-      
+
       <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
         <Typography
           variant="h4"
@@ -31,6 +31,7 @@ export const Profile: React.FC = () => {
             mb: 1,
             color: colors.typography,
             fontWeight: 700,
+            fontFamily: 'Space Grotesk, system-ui, sans-serif',
           }}
         >
           Profile
@@ -41,6 +42,7 @@ export const Profile: React.FC = () => {
           sx={{
             mb: 4,
             color: colors.muted,
+            fontFamily: 'Inter, system-ui, sans-serif',
           }}
         >
           Manage your health monitoring profile and settings
@@ -65,10 +67,10 @@ export const Profile: React.FC = () => {
                     {user?.last_name?.[0]}
                   </Avatar>
                   <Box>
-                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 600, fontFamily: 'Inter, system-ui, sans-serif' }}>
                       {user?.first_name} {user?.last_name}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                       @{user?.username}
                     </Typography>
                   </Box>
@@ -77,17 +79,17 @@ export const Profile: React.FC = () => {
                 <Divider sx={{ my: 2 }} />
 
                 <Box sx={{ mb: 1 }}>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                     Email
                   </Typography>
-                  <Typography variant="body1">{user?.email}</Typography>
+                  <Typography variant="body1" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{user?.email}</Typography>
                 </Box>
 
                 <Box>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                     Member since
                   </Typography>
-                  <Typography variant="body1">
+                  <Typography variant="body1" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                     {user?.created_at
                       ? new Date(user.created_at).toLocaleDateString()
                       : 'N/A'}

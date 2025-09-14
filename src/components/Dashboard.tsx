@@ -79,6 +79,7 @@ export const Dashboard: React.FC = () => {
             sx={{
               color: colors.typography,
               fontWeight: 700,
+              fontFamily: 'Space Grotesk, system-ui, sans-serif',
             }}
           >
             Welcome to Health Monitor
@@ -90,6 +91,7 @@ export const Dashboard: React.FC = () => {
           sx={{
             mb: 4,
             color: colors.muted,
+            fontFamily: 'Inter, system-ui, sans-serif',
           }}
         >
           Your comprehensive health monitoring dashboard. Upload lab results, track trends, and manage your health data with AI-powered analysis.
@@ -98,10 +100,10 @@ export const Dashboard: React.FC = () => {
         {/* Welcome Message */}
         <Card sx={{ mb: 4, background: `linear-gradient(135deg, ${colors.primary}10, ${colors.accent}20)` }}>
           <CardContent>
-            <Typography variant="h5" sx={{ mb: 2, color: colors.primary, fontWeight: 600 }}>
+            <Typography variant="h5" sx={{ mb: 2, color: colors.primary, fontWeight: 600, fontFamily: 'Space Grotesk, system-ui, sans-serif' }}>
               Welcome back, {user?.first_name}!
             </Typography>
-            <Typography variant="body1" color="text.secondary">
+            <Typography variant="body1" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
               Your AI-powered health analysis platform is ready to help you track and understand your health data.
               Upload lab results, monitor trends, and gain insights into your wellness journey.
             </Typography>
@@ -135,7 +137,8 @@ export const Dashboard: React.FC = () => {
                       mb: 2,
                       color: colors.typography,
                       fontWeight: 600,
-                      textAlign: 'center'
+                      textAlign: 'center',
+                      fontFamily: 'Inter, system-ui, sans-serif'
                     }}
                   >
                     {feature.title}
@@ -143,7 +146,7 @@ export const Dashboard: React.FC = () => {
                   <Typography
                     variant="body2"
                     color="text.secondary"
-                    sx={{ textAlign: 'center' }}
+                    sx={{ textAlign: 'center', fontFamily: 'Inter, system-ui, sans-serif' }}
                   >
                     {feature.description}
                   </Typography>
@@ -156,36 +159,36 @@ export const Dashboard: React.FC = () => {
         {/* Quick Stats or Recent Activity could go here */}
         <Card sx={{ mt: 4 }}>
           <CardContent>
-            <Typography variant="h6" sx={{ mb: 2, color: colors.primary }}>
+            <Typography variant="h6" sx={{ mb: 2, color: colors.primary, fontFamily: 'Inter, system-ui, sans-serif' }}>
               Getting Started
             </Typography>
             <Grid container spacing={3}>
               <Grid item xs={12} md={6}>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontFamily: 'Inter, system-ui, sans-serif' }}>
                   <strong>Step 1:</strong> Upload your health documents (lab results, medical reports) using the Upload page
                 </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontFamily: 'Inter, system-ui, sans-serif' }}>
                   <strong>Step 2:</strong> Our AI will automatically extract and parse health metrics from your documents
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                   <strong>Step 3:</strong> Review, edit if needed, and save your health data to start tracking trends
                 </Typography>
               </Grid>
               <Grid item xs={12} md={6}>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontFamily: 'Inter, system-ui, sans-serif' }}>
                   <strong>Supported Analysis Types:</strong>
                 </Typography>
                 <Box component="ul" sx={{ pl: 2 }}>
-                  <Typography component="li" variant="body2" color="text.secondary">
+                  <Typography component="li" variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                     Vitamins (D, B12, etc.)
                   </Typography>
-                  <Typography component="li" variant="body2" color="text.secondary">
+                  <Typography component="li" variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                     Thyroid hormones (TSH, T3, T4)
                   </Typography>
-                  <Typography component="li" variant="body2" color="text.secondary">
+                  <Typography component="li" variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                     Blood markers (Iron, Zinc, Glucose)
                   </Typography>
-                  <Typography component="li" variant="body2" color="text.secondary">
+                  <Typography component="li" variant="body2" color="text.secondary" sx={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
                     And many more lab values
                   </Typography>
                 </Box>
