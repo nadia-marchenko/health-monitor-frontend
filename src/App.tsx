@@ -6,6 +6,7 @@ import { theme } from './config/theme';
 import { AuthProvider } from './context/AuthContext';
 import { AppRoutes } from './config/routes';
 import './App.css';
+import { Toaster } from 'react-hot-toast';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <AuthProvider>
         <Router>
           <AppRoutes />
+          <Toaster position="top-right" />
         </Router>
       </AuthProvider>
     </ThemeProvider>

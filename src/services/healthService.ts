@@ -76,6 +76,9 @@ export const healthService = {
     if (filters.limit) {
       params.append('limit', filters.limit.toString());
     }
+    if (typeof filters.favorites_only !== 'undefined') {
+      params.append('favorites_only', String(filters.favorites_only ? 1 : 0));
+    }
 
     const url = `${HEALTH_ANALYSIS_BASE_URL}/results/${params.toString() ? `?${params.toString()}` : ''}`;
     const response = await api.get(url);
@@ -129,9 +132,25 @@ export const healthService = {
     if (filters.limit) {
       params.append('limit', filters.limit.toString());
     }
+    if (typeof filters.favorites_only !== 'undefined') {
+      params.append('favorites_only', String(filters.favorites_only ? 1 : 0));
+    }
 
     const url = `${HEALTH_ANALYSIS_BASE_URL}/results/latest/${params.toString() ? `?${params.toString()}` : ''}`;
     const response = await api.get(url);
+    return response.data;
+  },
+
+  // Favorites management
+  addFavorite: async (analysisTypeId: number): Promise<{ message: string }> => {
+    const response = await api.post(`${HEALTH_ANALYSIS_BASE_URL}/favorites/add/`, {
+      analysis_type_id: analysisTypeId,
+    });
+    return response.data;
+  },
+
+  removeFavorite: async (analysisTypeId: number): Promise<{ message: string }> => {
+    const response = await api.delete(`${HEALTH_ANALYSIS_BASE_URL}/favorites/${analysisTypeId}/remove/`);
     return response.data;
   },
 

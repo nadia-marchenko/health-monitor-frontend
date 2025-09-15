@@ -31,7 +31,7 @@ import {
   Timeline,
   Assessment,
 } from '@mui/icons-material';
-import { Header } from './ui/Header';
+import { PageLayout } from './ui/PageLayout';
 import { TableSkeleton } from './ui/TableSkeleton';
 import { colors } from '../config/colors';
 import { healthService } from '../services/healthService';
@@ -142,261 +142,239 @@ export const AnalysisHistory: React.FC = () => {
   const trend = getValueTrend();
 
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
-      <Header />
+    <PageLayout
+      title="Analysis History"
+      description="View your historical health analysis data and track trends over time"
+      backTo={true}
+    >
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      )}
 
-      <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{
-            mb: 1,
-            color: colors.typography,
-            fontWeight: 700,
-          }}
-        >
-          Analysis History
-        </Typography>
+      {/* Analysis Type Selector */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <FormControl fullWidth>
+            <InputLabel>Select Analysis Type</InputLabel>
+            <Select
+              value={selectedAnalysisType}
+              label="Select Analysis Type"
+              onChange={(e) => setSelectedAnalysisType(e.target.value as number)}
+            >
+              {analysisTypes.map((type) => (
+                <MenuItem key={type.id} value={type.id}>
+                  {type.name} ({type.standard_unit})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </CardContent>
+      </Card>
 
-        <Typography
-          variant="body1"
-          sx={{
-            mb: 4,
-            color: colors.muted,
-          }}
-        >
-          View your historical health analysis data and track trends over time
-        </Typography>
+      {loading && <TableSkeleton rows={6} columns={4} />}
 
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }}>
-            {error}
-          </Alert>
-        )}
-
-        {/* Analysis Type Selector */}
-        <Card sx={{ mb: 3 }}>
-          <CardContent>
-            <FormControl fullWidth>
-              <InputLabel>Select Analysis Type</InputLabel>
-              <Select
-                value={selectedAnalysisType}
-                label="Select Analysis Type"
-                onChange={(e) => setSelectedAnalysisType(e.target.value as number)}
-              >
-                {analysisTypes.map((type) => (
-                  <MenuItem key={type.id} value={type.id}>
-                    {type.name} ({type.standard_unit})
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </CardContent>
-        </Card>
-
-        {loading && <TableSkeleton rows={6} columns={4} />}
-
-        {historyData && !loading && (
-          <>
-            {/* Summary Cards */}
-            <Grid container spacing={3} sx={{ mb: 3 }}>
-              <Grid item xs={12} sm={6} md={3}>
-                <Card>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                      <Assessment sx={{ color: colors.primary, mr: 1 }} />
-                      <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
-                        Total Records
-                      </Typography>
-                    </Box>
-                    <Typography variant="h4" sx={{ color: colors.primary, fontWeight: 700 }}>
-                      {historyData.total}
+      {historyData && !loading && (
+        <>
+          {/* Summary Cards */}
+          <Grid container spacing={3} sx={{ mb: 3 }}>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                    <Assessment sx={{ color: colors.primary, mr: 1 }} />
+                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
+                      Total Records
                     </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-
-              <Grid item xs={12} sm={6} md={3}>
-                <Card>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                      <Timeline sx={{ color: colors.primary, mr: 1 }} />
-                      <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
-                        Latest Value
-                      </Typography>
-                    </Box>
-                    <Typography variant="h4" sx={{ color: colors.primary, fontWeight: 700 }}>
-                      {historyData.history[0]?.value || 'N/A'} {historyData.analysis_type.standard_unit}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-
-              <Grid item xs={12} sm={6} md={3}>
-                <Card>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                      <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
-                        Reference Range
-                      </Typography>
-                    </Box>
-                    <Typography variant="h6" sx={{ color: colors.typography, fontWeight: 600 }}>
-                      {historyData.analysis_type.reference_range_min} - {historyData.analysis_type.reference_range_max}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {historyData.analysis_type.standard_unit}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-
-              {trend && (
-                <Grid item xs={12} sm={6} md={3}>
-                  <Card>
-                    <CardContent>
-                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                        {trend.direction === 'increase' ? (
-                          <TrendingUp sx={{ color: colors.success, mr: 1 }} />
-                        ) : (
-                          <TrendingDown sx={{ color: colors.error, mr: 1 }} />
-                        )}
-                        <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
-                          Recent Trend
-                        </Typography>
-                      </Box>
-                      <Typography
-                        variant="h6"
-                        sx={{
-                          color: trend.isImproving ? colors.success : colors.error,
-                          fontWeight: 600
-                        }}
-                      >
-                        {trend.change.toFixed(1)}% {trend.direction}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {trend.isImproving ? 'Improving' : 'Needs attention'}
-                      </Typography>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              )}
+                  </Box>
+                  <Typography variant="h4" sx={{ color: colors.primary, fontWeight: 700 }}>
+                    {historyData.total}
+                  </Typography>
+                </CardContent>
+              </Card>
             </Grid>
 
-            {/* History Table */}
-            <Card>
-              <CardContent>
-                <Typography variant="h6" sx={{ mb: 2, color: colors.primary }}>
-                  {historyData.analysis_type.name} History
-                </Typography>
-
-                {historyData.analysis_type.description && (
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                    {historyData.analysis_type.description}
+            <Grid item xs={12} sm={6} md={3}>
+              <Card>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                    <Timeline sx={{ color: colors.primary, mr: 1 }} />
+                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
+                      Latest Value
+                    </Typography>
+                  </Box>
+                  <Typography variant="h4" sx={{ color: colors.primary, fontWeight: 700 }}>
+                    {historyData.history[0]?.value || 'N/A'} {historyData.analysis_type.standard_unit}
                   </Typography>
-                )}
+                </CardContent>
+              </Card>
+            </Grid>
 
-                <TableContainer component={Paper} variant="outlined">
-                  <Table>
-                    <TableHead>
-                      <TableRow sx={{ backgroundColor: colors.gray[50] }}>
-                        <TableCell sx={{ fontWeight: 600 }}>Test Date</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Value</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Trend</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Actions</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {historyData.history.map((record, index) => {
-                        const previousRecord = historyData.history[index + 1];
-                        const isExpanded = expandedRows.has(record.id);
+            <Grid item xs={12} sm={6} md={3}>
+              <Card>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
+                      Reference Range
+                    </Typography>
+                  </Box>
+                  <Typography variant="h6" sx={{ color: colors.typography, fontWeight: 600 }}>
+                    {historyData.analysis_type.reference_range_min} - {historyData.analysis_type.reference_range_max}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {historyData.analysis_type.standard_unit}
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
 
-                        return (
-                          <React.Fragment key={record.id}>
-                            <TableRow>
-                              <TableCell>
-                                {new Date(record.test_date).toLocaleDateString()}
-                              </TableCell>
-                              <TableCell>
-                                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                  {record.value} {record.unit}
-                                </Typography>
-                              </TableCell>
-                              <TableCell>
-                                {getStatusChip(record.is_within_range)}
-                              </TableCell>
-                              <TableCell>
-                                {getTrendIcon(record.value, previousRecord?.value)}
-                              </TableCell>
-                              <TableCell>
-                                <IconButton
-                                  size="small"
-                                  onClick={() => toggleRowExpansion(record.id)}
-                                >
-                                  {isExpanded ? <ExpandLess /> : <ExpandMore />}
-                                </IconButton>
-                              </TableCell>
-                            </TableRow>
+            {trend && (
+              <Grid item xs={12} sm={6} md={3}>
+                <Card>
+                  <CardContent>
+                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                      {trend.direction === 'increase' ? (
+                        <TrendingUp sx={{ color: colors.success, mr: 1 }} />
+                      ) : (
+                        <TrendingDown sx={{ color: colors.error, mr: 1 }} />
+                      )}
+                      <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
+                        Recent Trend
+                      </Typography>
+                    </Box>
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        color: trend.isImproving ? colors.success : colors.error,
+                        fontWeight: 600
+                      }}
+                    >
+                      {trend.change.toFixed(1)}% {trend.direction}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {trend.isImproving ? 'Improving' : 'Needs attention'}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+          </Grid>
 
-                            <TableRow>
-                              <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={5}>
-                                <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-                                  <Box sx={{ margin: 2 }}>
-                                    <Grid container spacing={2}>
-                                      {record.notes && (
-                                        <Grid item xs={12}>
-                                          <Typography variant="body2" color="text.secondary">
-                                            <strong>Notes:</strong> {record.notes}
-                                          </Typography>
-                                        </Grid>
-                                      )}
-
-                                      {record.analysis_result_details && (
-                                        <>
-                                          <Grid item xs={12} sm={6}>
-                                            <Typography variant="body2" color="text.secondary">
-                                              <strong>Verification Status:</strong> {record.analysis_result_details.verification_status}
-                                            </Typography>
-                                          </Grid>
-                                          <Grid item xs={12} sm={6}>
-                                            <Typography variant="body2" color="text.secondary">
-                                              <strong>AI Confidence:</strong> {(record.analysis_result_details.ai_confidence_score * 100).toFixed(1)}%
-                                            </Typography>
-                                          </Grid>
-                                        </>
-                                      )}
-
-                                      <Grid item xs={12}>
-                                        <Typography variant="body2" color="text.secondary">
-                                          <strong>Added:</strong> {new Date(record.created_at).toLocaleString()}
-                                        </Typography>
-                                      </Grid>
-                                    </Grid>
-                                  </Box>
-                                </Collapse>
-                              </TableCell>
-                            </TableRow>
-                          </React.Fragment>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              </CardContent>
-            </Card>
-          </>
-        )}
-
-        {selectedAnalysisType && !loading && !historyData?.history.length && (
+          {/* History Table */}
           <Card>
             <CardContent>
-              <Typography variant="body1" color="text.secondary" textAlign="center">
-                No historical data found for this analysis type. Upload some documents to start tracking your health data.
+              <Typography variant="h6" sx={{ mb: 2, color: colors.primary }}>
+                {historyData.analysis_type.name} History
               </Typography>
+
+              {historyData.analysis_type.description && (
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                  {historyData.analysis_type.description}
+                </Typography>
+              )}
+
+              <TableContainer component={Paper} variant="outlined">
+                <Table>
+                  <TableHead>
+                    <TableRow sx={{ backgroundColor: colors.gray[50] }}>
+                      <TableCell sx={{ fontWeight: 600 }}>Test Date</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Value</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Trend</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {historyData.history.map((record, index) => {
+                      const previousRecord = historyData.history[index + 1];
+                      const isExpanded = expandedRows.has(record.id);
+
+                      return (
+                        <React.Fragment key={record.id}>
+                          <TableRow>
+                            <TableCell>
+                              {new Date(record.test_date).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell>
+                              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                {record.value} {record.unit}
+                              </Typography>
+                            </TableCell>
+                            <TableCell>
+                              {getStatusChip(record.is_within_range)}
+                            </TableCell>
+                            <TableCell>
+                              {getTrendIcon(record.value, previousRecord?.value)}
+                            </TableCell>
+                            <TableCell>
+                              <IconButton
+                                size="small"
+                                onClick={() => toggleRowExpansion(record.id)}
+                              >
+                                {isExpanded ? <ExpandLess /> : <ExpandMore />}
+                              </IconButton>
+                            </TableCell>
+                          </TableRow>
+
+                          <TableRow>
+                            <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={5}>
+                              <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                                <Box sx={{ margin: 2 }}>
+                                  <Grid container spacing={2}>
+                                    {record.notes && (
+                                      <Grid item xs={12}>
+                                        <Typography variant="body2" color="text.secondary">
+                                          <strong>Notes:</strong> {record.notes}
+                                        </Typography>
+                                      </Grid>
+                                    )}
+
+                                    {record.analysis_result_details && (
+                                      <>
+                                        <Grid item xs={12} sm={6}>
+                                          <Typography variant="body2" color="text.secondary">
+                                            <strong>Verification Status:</strong> {record.analysis_result_details.verification_status}
+                                          </Typography>
+                                        </Grid>
+                                        <Grid item xs={12} sm={6}>
+                                          <Typography variant="body2" color="text.secondary">
+                                            <strong>AI Confidence:</strong> {(record.analysis_result_details.ai_confidence_score * 100).toFixed(1)}%
+                                          </Typography>
+                                        </Grid>
+                                      </>
+                                    )}
+
+                                    <Grid item xs={12}>
+                                      <Typography variant="body2" color="text.secondary">
+                                        <strong>Added:</strong> {new Date(record.created_at).toLocaleString()}
+                                      </Typography>
+                                    </Grid>
+                                  </Grid>
+                                </Box>
+                              </Collapse>
+                            </TableCell>
+                          </TableRow>
+                        </React.Fragment>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
             </CardContent>
           </Card>
-        )}
-      </Container>
-    </Box>
+        </>
+      )}
+
+      {selectedAnalysisType && !loading && !historyData?.history.length && (
+        <Card>
+          <CardContent>
+            <Typography variant="body1" color="text.secondary" textAlign="center">
+              No historical data found for this analysis type. Upload some documents to start tracking your health data.
+            </Typography>
+          </CardContent>
+        </Card>
+      )}
+    </PageLayout>
   );
 };

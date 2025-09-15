@@ -22,6 +22,7 @@ export interface AnalysisResult {
   ai_suggested_unit?: string;
   is_verified: boolean;
   needs_attention: boolean;
+  is_favorite?: boolean;
   analysis_type_details: {
     id: number;
     name: string;
@@ -130,6 +131,7 @@ export interface AnalysisResultsResponse {
     analysis_type: number | null;
     status: string | null;
     limit: number;
+    favorites_only?: boolean;
   };
 }
 
@@ -147,6 +149,7 @@ export interface HealthAnalysisFilters {
   analysis_type?: number;
   status?: 'verified' | 'needs_review' | 'pending';
   limit?: number;
+  favorites_only?: boolean;
 }
 
 export interface ParsedAnalysisData {

@@ -42,18 +42,18 @@ export const Button: React.FC<ButtonProps> = ({
 
     const sizeStyles = {
       small: {
-        minHeight: '32px',
-        padding: '6px 16px',
+        minHeight: '36px',
+        padding: '6px 14px',
         fontSize: '0.875rem',
       },
       medium: {
-        minHeight: '40px',
-        padding: '8px 20px',
-        fontSize: '0.9rem',
+        minHeight: '48px',
+        padding: '8px 18px',
+        fontSize: '0.95rem',
       },
       large: {
-        minHeight: '48px',
-        padding: '12px 24px',
+        minHeight: '56px',
+        padding: '12px 22px',
         fontSize: '1rem',
       },
     };

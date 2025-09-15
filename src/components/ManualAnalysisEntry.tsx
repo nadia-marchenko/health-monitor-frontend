@@ -14,7 +14,7 @@ import { healthService } from '../services/healthService';
 import { Input } from './ui/Input';
 import { Button } from './ui/Button';
 import { Alert } from './ui/Alert';
-import { Header } from './ui/Header';
+import { PageLayout } from './ui/PageLayout';
 import { colors } from '../config/colors';
 import { PATHS } from '../config/paths';
 import {
@@ -235,231 +235,206 @@ const ManualAnalysisEntry: React.FC = () => {
   }, [searchTimeout]);
 
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
-      <Header />
-
-      <Container maxWidth="lg" sx={{ py: 4, mt: 8 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <Typography
-            variant="h4"
-            component="h1"
-            sx={{
-              color: colors.typography,
-              fontWeight: 700,
-              fontFamily: 'Space Grotesk, system-ui, sans-serif',
-            }}
-          >
-            Add Analysis Data Manually
-          </Typography>
-        </Box>
-
-        <Typography
-          variant="body1"
-          sx={{
-            mb: 4,
-            color: colors.muted,
-            fontFamily: 'Inter, system-ui, sans-serif',
-          }}
-        >
-          Enter your health analysis data manually with smart suggestions for analysis types and reference ranges.
+    <PageLayout
+      title="Add Analysis Data Manually"
+      description="Enter your health analysis data manually with smart suggestions for analysis types and reference ranges."
+      backTo={true}
+    >
+      <Paper elevation={2} sx={{ p: 4, borderRadius: 1.25 }}>
+        <Typography variant="h6" gutterBottom sx={{ color: colors.typography, mb: 3 }}>
+          Enter your health analysis data
         </Typography>
 
-        <Paper elevation={2} sx={{ p: 4, borderRadius: 1.25 }}>
-          <Typography variant="h6" gutterBottom sx={{ color: colors.typography, mb: 3 }}>
-            Enter your health analysis data
-          </Typography>
+        {submitMessage && (
+          <Alert
+            color={submitMessage.type}
+            message={submitMessage.message}
+            sx={{ mb: 3 }}
+          />
+        )}
 
-          {submitMessage && (
-            <Alert
-              color={submitMessage.type}
-              message={submitMessage.message}
-              sx={{ mb: 3 }}
-            />
-          )}
+        <form onSubmit={handleSubmit}>
+          <Grid container spacing={3}>
+            {/* Analysis Name with Auto-suggestions */}
+            <Grid item xs={12}>
+              <Box sx={{ position: 'relative' }}>
+                <Input
+                  label="Analysis Name *"
+                  value={formData.analysis_name}
+                  onChange={(e) => handleAnalysisNameChange(e.target.value)}
+                  error={!!errors.analysis_name}
+                  helperText={errors.analysis_name}
+                  placeholder="e.g., Vitamin D, Cholesterol, Blood Pressure"
+                  fullWidth
+                />
 
-          <form onSubmit={handleSubmit}>
-            <Grid container spacing={3}>
-              {/* Analysis Name with Auto-suggestions */}
-              <Grid item xs={12}>
-                <Box sx={{ position: 'relative' }}>
-                  <Input
-                    label="Analysis Name *"
-                    value={formData.analysis_name}
-                    onChange={(e) => handleAnalysisNameChange(e.target.value)}
-                    error={!!errors.analysis_name}
-                    helperText={errors.analysis_name}
-                    placeholder="e.g., Vitamin D, Cholesterol, Blood Pressure"
-                    fullWidth
-                  />
-
-                  {/* Suggestions Dropdown */}
-                  {showSuggestions && (
-                    <Paper
-                      elevation={3}
-                      sx={{
-                        position: 'absolute',
-                        top: '100%',
-                        left: 0,
-                        right: 0,
-                        zIndex: 1000,
-                        maxHeight: 300,
-                        overflow: 'auto',
-                        mt: 1,
-                      }}
-                    >
-                      {isLoadingSuggestions ? (
-                        <Box sx={{ p: 2, textAlign: 'center' }}>
-                          <CircularProgress size={20} />
-                          <Typography variant="body2" sx={{ ml: 1 }}>
-                            Loading suggestions...
+                {/* Suggestions Dropdown */}
+                {showSuggestions && (
+                  <Paper
+                    elevation={3}
+                    sx={{
+                      position: 'absolute',
+                      top: '100%',
+                      left: 0,
+                      right: 0,
+                      zIndex: 1000,
+                      maxHeight: 300,
+                      overflow: 'auto',
+                      mt: 1,
+                    }}
+                  >
+                    {isLoadingSuggestions ? (
+                      <Box sx={{ p: 2, textAlign: 'center' }}>
+                        <CircularProgress size={20} />
+                        <Typography variant="body2" sx={{ ml: 1 }}>
+                          Loading suggestions...
+                        </Typography>
+                      </Box>
+                    ) : suggestions.length > 0 ? (
+                      suggestions.map((suggestion) => (
+                        <Box
+                          key={suggestion.id}
+                          onClick={() => handleSuggestionSelect(suggestion)}
+                          sx={{
+                            p: 2,
+                            cursor: 'pointer',
+                            borderBottom: '1px solid',
+                            borderColor: colors.gray[200],
+                            '&:hover': {
+                              backgroundColor: colors.gray[50],
+                            },
+                            '&:last-child': {
+                              borderBottom: 'none',
+                            },
+                          }}
+                        >
+                          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                            {suggestion.name}
                           </Typography>
-                        </Box>
-                      ) : suggestions.length > 0 ? (
-                        suggestions.map((suggestion) => (
-                          <Box
-                            key={suggestion.id}
-                            onClick={() => handleSuggestionSelect(suggestion)}
-                            sx={{
-                              p: 2,
-                              cursor: 'pointer',
-                              borderBottom: '1px solid',
-                              borderColor: colors.gray[200],
-                              '&:hover': {
-                                backgroundColor: colors.gray[50],
-                              },
-                              '&:last-child': {
-                                borderBottom: 'none',
-                              },
-                            }}
-                          >
-                            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                              {suggestion.name}
+                          {suggestion.common_names.length > 0 && (
+                            <Typography variant="body2" sx={{ color: colors.gray[600], mt: 0.5 }}>
+                              Also known as: {suggestion.common_names.join(', ')}
                             </Typography>
-                            {suggestion.common_names.length > 0 && (
-                              <Typography variant="body2" sx={{ color: colors.gray[600], mt: 0.5 }}>
-                                Also known as: {suggestion.common_names.join(', ')}
-                              </Typography>
-                            )}
-                            <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
+                          )}
+                          <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
+                            <Chip
+                              label={suggestion.standard_unit}
+                              size="small"
+                              variant="outlined"
+                            />
+                            {suggestion.reference_range_min && suggestion.reference_range_max && (
                               <Chip
-                                label={suggestion.standard_unit}
+                                label={`${suggestion.reference_range_min}-${suggestion.reference_range_max}`}
                                 size="small"
                                 variant="outlined"
+                                color="primary"
                               />
-                              {suggestion.reference_range_min && suggestion.reference_range_max && (
-                                <Chip
-                                  label={`${suggestion.reference_range_min}-${suggestion.reference_range_max}`}
-                                  size="small"
-                                  variant="outlined"
-                                  color="primary"
-                                />
-                              )}
-                            </Box>
+                            )}
                           </Box>
-                        ))
-                      ) : formData.analysis_name.length >= 2 ? (
-                        <Box sx={{ p: 2, textAlign: 'center', color: colors.gray[600] }}>
-                          No matching analysis types found
                         </Box>
-                      ) : null}
-                    </Paper>
-                  )}
-                </Box>
-              </Grid>
-
-              {/* Value */}
-              <Grid item xs={12} sm={6}>
-                <Input
-                  label="Value *"
-                  type="number"
-                  value={formData.value}
-                  onChange={handleInputChange('value')}
-                  error={!!errors.value}
-                  helperText={errors.value}
-                  placeholder="e.g., 45.2"
-                  fullWidth
-                />
-              </Grid>
-
-              {/* Unit */}
-              <Grid item xs={12} sm={6}>
-                <Input
-                  label="Unit of Measurement *"
-                  value={formData.unit}
-                  onChange={handleInputChange('unit')}
-                  error={!!errors.unit}
-                  helperText={errors.unit}
-                  placeholder="e.g., ng/mL, mg/dL, mmol/L"
-                  fullWidth
-                />
-              </Grid>
-
-              {/* Reference Range */}
-              <Grid item xs={12} sm={6}>
-                <Input
-                  label="Normal Range (Optional)"
-                  value={formData.reference_range}
-                  onChange={handleInputChange('reference_range')}
-                  error={!!errors.reference_range}
-                  helperText={errors.reference_range || "e.g., 30-100 ng/mL"}
-                  fullWidth
-                />
-              </Grid>
-
-              {/* Test Date */}
-              <Grid item xs={12} sm={6}>
-                <Input
-                  label="Test Date"
-                  type="date"
-                  value={formData.test_date}
-                  onChange={handleInputChange('test_date')}
-                  error={!!errors.test_date}
-                  helperText={errors.test_date}
-                  fullWidth
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                />
-              </Grid>
-
-              {/* Notes */}
-              <Grid item xs={12}>
-                <Input
-                  label="Notes (Optional)"
-                  value={formData.notes}
-                  onChange={handleInputChange('notes')}
-                  multiline
-                  rows={3}
-                  placeholder="Additional notes about this analysis..."
-                  fullWidth
-                />
-              </Grid>
-
-              {/* Submit Button */}
-              <Grid item xs={12}>
-                <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-                  <Button
-                    variant="outlined"
-                    onClick={() => navigate(PATHS.DASHBOARD)}
-                    disabled={isSubmitting}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    loading={isSubmitting}
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? 'Adding Analysis...' : 'Add Analysis'}
-                  </Button>
-                </Box>
-              </Grid>
+                      ))
+                    ) : formData.analysis_name.length >= 2 ? (
+                      <Box sx={{ p: 2, textAlign: 'center', color: colors.gray[600] }}>
+                        No matching analysis types found
+                      </Box>
+                    ) : null}
+                  </Paper>
+                )}
+              </Box>
             </Grid>
-          </form>
-        </Paper>
-      </Container>
-    </Box>
+
+            {/* Value */}
+            <Grid item xs={12} sm={6}>
+              <Input
+                label="Value *"
+                type="number"
+                value={formData.value}
+                onChange={handleInputChange('value')}
+                error={!!errors.value}
+                helperText={errors.value}
+                placeholder="e.g., 45.2"
+                fullWidth
+              />
+            </Grid>
+
+            {/* Unit */}
+            <Grid item xs={12} sm={6}>
+              <Input
+                label="Unit of Measurement *"
+                value={formData.unit}
+                onChange={handleInputChange('unit')}
+                error={!!errors.unit}
+                helperText={errors.unit}
+                placeholder="e.g., ng/mL, mg/dL, mmol/L"
+                fullWidth
+              />
+            </Grid>
+
+            {/* Reference Range */}
+            <Grid item xs={12} sm={6}>
+              <Input
+                label="Normal Range (Optional)"
+                value={formData.reference_range}
+                onChange={handleInputChange('reference_range')}
+                error={!!errors.reference_range}
+                helperText={errors.reference_range || "e.g., 30-100 ng/mL"}
+                fullWidth
+              />
+            </Grid>
+
+            {/* Test Date */}
+            <Grid item xs={12} sm={6}>
+              <Input
+                label="Test Date"
+                type="date"
+                value={formData.test_date}
+                onChange={handleInputChange('test_date')}
+                error={!!errors.test_date}
+                helperText={errors.test_date}
+                fullWidth
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+            </Grid>
+
+            {/* Notes */}
+            <Grid item xs={12}>
+              <Input
+                label="Notes (Optional)"
+                value={formData.notes}
+                onChange={handleInputChange('notes')}
+                multiline
+                rows={3}
+                placeholder="Additional notes about this analysis..."
+                fullWidth
+              />
+            </Grid>
+
+            {/* Submit Button */}
+            <Grid item xs={12}>
+              <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
+                <Button
+                  variant="outlined"
+                  onClick={() => navigate(PATHS.DASHBOARD)}
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  loading={isSubmitting}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Adding Analysis...' : 'Add Analysis'}
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
+        </form>
+      </Paper>
+    </PageLayout>
   );
 };
 

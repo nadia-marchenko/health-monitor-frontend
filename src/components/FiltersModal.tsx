@@ -43,6 +43,7 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
       analysis_type: undefined,
       status: undefined,
       limit: 50,
+      favorites_only: undefined,
     });
   };
 
@@ -51,6 +52,7 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
     if (filters.analysis_type) count++;
     if (filters.status) count++;
     if (filters.limit !== 50) count++;
+    if (filters.favorites_only) count++;
     return count;
   };
 
@@ -117,6 +119,24 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                 <MenuItem value="verified">Verified</MenuItem>
                 <MenuItem value="needs_review">Needs Review</MenuItem>
                 <MenuItem value="pending">Pending</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel>Favorites</InputLabel>
+              <Select
+                value={typeof filters.favorites_only === 'undefined' ? '' : (filters.favorites_only ? '1' : '0')}
+                label="Favorites"
+                onChange={(e) => {
+                  const val = e.target.value as string;
+                  handleFilterChange('favorites_only', val === '' ? undefined : val === '1');
+                }}
+              >
+                <MenuItem value="">All</MenuItem>
+                <MenuItem value="1">Favorites only</MenuItem>
+                <MenuItem value="0">Non-favorites only</MenuItem>
               </Select>
             </FormControl>
           </Grid>

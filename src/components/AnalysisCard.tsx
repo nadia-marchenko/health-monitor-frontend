@@ -19,6 +19,7 @@ import {
   Zap,
   Brain,
   Stethoscope,
+  Star,
 } from 'lucide-react';
 import { colors } from '../config/colors';
 import { AnalysisResult, AnalysisType } from '../types/health';
@@ -42,6 +43,23 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
     direction: 'up' | 'down' | 'stable' | 'insufficient_data';
   } | null>(null);
   const [trendLoading, setTrendLoading] = useState(false);
+  const [isFavorite, setIsFavorite] = useState<boolean>(!!result.is_favorite);
+
+  const toggleFavorite = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const analysisTypeId = result.analysis_type_details.id;
+      if (isFavorite) {
+        await healthService.removeFavorite(analysisTypeId);
+        setIsFavorite(false);
+      } else {
+        await healthService.addFavorite(analysisTypeId);
+        setIsFavorite(true);
+      }
+    } catch (error) {
+      console.error('Failed to toggle favorite:', error);
+    }
+  };
 
   useEffect(() => {
     const fetchTrendData = async () => {
@@ -114,9 +132,9 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
         border: `1px solid ${colors.gray[200]}`,
         height: '100%',
         cursor: 'pointer',
+        boxShadow: 'none',
         '&:hover': {
           borderColor: colors.primary,
-          boxShadow: `0 4px 12px ${colors.primary}20`,
         },
         transition: 'all 0.2s ease-in-out',
       }}
@@ -144,21 +162,36 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
               </Typography>
             </Box>
           </Box>
-          <IconButton
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenDetail(result, analysisType, trendData);
-            }}
-            sx={{
-              color: colors.primary,
-              '&:hover': {
-                backgroundColor: `${colors.primary}10`,
-              }
-            }}
-          >
-            <Eye size={20} />
-          </IconButton>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <IconButton
+              size="small"
+              onClick={toggleFavorite}
+              aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+              sx={{
+                color: isFavorite ? colors.warning : colors.gray[400],
+                '&:hover': {
+                  backgroundColor: `${colors.gray[100]}`,
+                }
+              }}
+            >
+              <Star size={20} fill={isFavorite ? colors.warning : 'none'} />
+            </IconButton>
+            <IconButton
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDetail(result, analysisType, trendData);
+              }}
+              sx={{
+                color: colors.primary,
+                '&:hover': {
+                  backgroundColor: `${colors.primary}10`,
+                }
+              }}
+            >
+              <Eye size={20} />
+            </IconButton>
+          </Box>
         </Box>
 
         {/* Main Value Display */}

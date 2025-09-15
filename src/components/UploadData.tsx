@@ -25,7 +25,7 @@ import {
   ChevronUp,
   Save,
 } from 'lucide-react';
-import { Header } from './ui/Header';
+import { PageLayout } from './ui/PageLayout';
 import { DocumentViewerWithFallback } from './DocumentViewerWithFallback';
 import { Input } from './ui/Input';
 import { Button } from './ui/Button';
@@ -508,69 +508,49 @@ export const UploadData: React.FC = () => {
   );
 
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
-      <Header />
+    <PageLayout
+      title="Health Analysis Upload"
+      description="Upload your health documents and verify the AI-extracted data before saving to your database"
+      maxWidth="xl"
+      backTo={true}
+    >
 
-      <Container maxWidth="xl" sx={{ py: 4, mt: 8 }}>
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{
-            mb: 1,
-            color: colors.typography,
-            fontWeight: 700,
-          }}
-        >
-          Health Analysis Upload
-        </Typography>
+      {/* Progress Stepper */}
+      <Box sx={{ mb: 4 }}>
+        <Stepper activeStep={currentStep} sx={{ mb: 3 }}>
+          {steps.map((label, index) => (
+            <Step key={label}>
+              <StepLabel
+                StepIconProps={{
+                  sx: {
+                    '&.Mui-active': { color: colors.primary },
+                    '&.Mui-completed': { color: colors.success },
+                  }
+                }}
+              >
+                {label}
+              </StepLabel>
+            </Step>
+          ))}
+        </Stepper>
+      </Box>
 
-        <Typography
-          variant="body1"
-          sx={{
-            mb: 4,
-            color: colors.muted,
-          }}
-        >
-          Upload your health documents and verify the AI-extracted data before saving to your database
-        </Typography>
+      {/* Content based on current step */}
+      {currentStep === 0 && renderUploadStep()}
+      {currentStep === 1 && renderVerificationStep()}
+      {currentStep === 2 && renderSuccessStep()}
 
-        {/* Progress Stepper */}
-        <Box sx={{ mb: 4 }}>
-          <Stepper activeStep={currentStep} sx={{ mb: 3 }}>
-            {steps.map((label, index) => (
-              <Step key={label}>
-                <StepLabel
-                  StepIconProps={{
-                    sx: {
-                      '&.Mui-active': { color: colors.primary },
-                      '&.Mui-completed': { color: colors.success },
-                    }
-                  }}
-                >
-                  {label}
-                </StepLabel>
-              </Step>
-            ))}
-          </Stepper>
+      {/* Global message display */}
+      {message && currentStep !== 2 && (
+        <Box sx={{ mt: 3 }}>
+          <Alert
+            severity={message.type}
+            onClose={() => setMessage(null)}
+          >
+            {message.text}
+          </Alert>
         </Box>
-
-        {/* Content based on current step */}
-        {currentStep === 0 && renderUploadStep()}
-        {currentStep === 1 && renderVerificationStep()}
-        {currentStep === 2 && renderSuccessStep()}
-
-        {/* Global message display */}
-        {message && currentStep !== 2 && (
-          <Box sx={{ mt: 3 }}>
-            <Alert
-              severity={message.type}
-              onClose={() => setMessage(null)}
-            >
-              {message.text}
-            </Alert>
-          </Box>
-        )}
-      </Container>
-    </Box>
+      )}
+    </PageLayout>
   );
 };

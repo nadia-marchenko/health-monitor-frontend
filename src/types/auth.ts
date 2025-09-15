@@ -45,6 +45,7 @@ export interface AuthContextType {
   checkAuth: () => Promise<void>;
   updateProfile: (data: ProfileUpdateData) => Promise<void>;
   changePassword: (data: ChangePasswordData) => Promise<void>;
+  deleteAccount: (password?: string) => Promise<void>;
 }
 
 export interface ApiError {

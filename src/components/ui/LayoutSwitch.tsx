@@ -20,42 +20,38 @@ export const LayoutSwitch: React.FC<LayoutSwitchProps> = ({
   onLayoutChange,
 }) => {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-      <Tooltip title="Single column layout (1 card per row)">
-        <IconButton
-          size="small"
-          onClick={() => onLayoutChange('single')}
-          sx={{
-            color: layout === 'single' ? colors.primary : colors.gray[500],
-            backgroundColor: layout === 'single' ? `${colors.primary}10` : 'transparent',
-            '&:hover': {
-              backgroundColor: layout === 'single' ? `${colors.primary}20` : `${colors.gray[500]}10`,
-            },
-            transition: 'all 0.2s ease-in-out',
-            border: layout === 'single' ? `1px solid ${colors.primary}` : '1px solid transparent',
-          }}
-        >
-          <List size={20} />
-        </IconButton>
-      </Tooltip>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, border: `1px solid ${colors.gray[300]}`, borderRadius: '22px', padding: '2px' }}>
+      <IconButton
+        size="small"
+        onClick={() => onLayoutChange('single')}
+        sx={{
+          color: layout === 'single' ? colors.primary : colors.gray[500],
+          backgroundColor: layout === 'single' ? `${colors.primary}10` : 'transparent',
+          '&:hover': {
+            backgroundColor: layout === 'single' ? `${colors.primary}20` : `${colors.gray[500]}10`,
+          },
+          transition: 'all 0.2s ease-in-out',
+          border: layout === 'single' ? `1px solid ${colors.primary}` : '1px solid transparent',
+        }}
+      >
+        <List size={20} />
+      </IconButton>
 
-      <Tooltip title="Double column layout (2 cards per row)">
-        <IconButton
-          size="small"
-          onClick={() => onLayoutChange('double')}
-          sx={{
-            color: layout === 'double' ? colors.primary : colors.gray[500],
-            backgroundColor: layout === 'double' ? `${colors.primary}10` : 'transparent',
-            '&:hover': {
-              backgroundColor: layout === 'double' ? `${colors.primary}20` : `${colors.gray[500]}10`,
-            },
-            transition: 'all 0.2s ease-in-out',
-            border: layout === 'double' ? `1px solid ${colors.primary}` : '1px solid transparent',
-          }}
-        >
-          <Grid3X3 size={20} />
-        </IconButton>
-      </Tooltip>
+      <IconButton
+        size="small"
+        onClick={() => onLayoutChange('double')}
+        sx={{
+          color: layout === 'double' ? colors.primary : colors.gray[500],
+          backgroundColor: layout === 'double' ? `${colors.primary}10` : 'transparent',
+          '&:hover': {
+            backgroundColor: layout === 'double' ? `${colors.primary}20` : `${colors.gray[500]}10`,
+          },
+          transition: 'all 0.2s ease-in-out',
+          border: layout === 'double' ? `1px solid ${colors.primary}` : '1px solid transparent',
+        }}
+      >
+        <Grid3X3 size={20} />
+      </IconButton>
     </Box>
   );
 };

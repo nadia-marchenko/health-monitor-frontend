@@ -16,7 +16,8 @@ import {
 import {
   Filter,
 } from 'lucide-react';
-import { Header } from './ui/Header';
+import { Menu, MenuItem } from '@mui/material';
+import { PageLayout } from './ui/PageLayout';
 import { LayoutSwitch } from './ui/LayoutSwitch';
 import { SkeletonGrid } from './ui/SkeletonGrid';
 import { Search } from './ui/Search';
@@ -50,6 +51,7 @@ export const AllResults: React.FC = () => {
     analysis_type: undefined,
     status: undefined,
     limit: 50,
+    favorites_only: undefined,
   });
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -58,6 +60,17 @@ export const AllResults: React.FC = () => {
 
   // Filters modal state
   const [filtersModalOpen, setFiltersModalOpen] = useState(false);
+
+  // Sorting
+  const [sortAnchorEl, setSortAnchorEl] = useState<null | HTMLElement>(null);
+  const [sortOption, setSortOption] = useState<'alpha' | 'date'>('date');
+  const openSortMenu = Boolean(sortAnchorEl);
+  const handleOpenSortMenu = (event: React.MouseEvent<HTMLButtonElement>) => setSortAnchorEl(event.currentTarget);
+  const handleCloseSortMenu = () => setSortAnchorEl(null);
+  const handleSelectSort = (option: 'alpha' | 'date') => {
+    setSortOption(option);
+    handleCloseSortMenu();
+  };
 
   const loadAnalysisTypes = async () => {
     try {
@@ -119,6 +132,7 @@ export const AllResults: React.FC = () => {
     if (filters.analysis_type) count++;
     if (filters.status) count++;
     if (filters.limit !== 50) count++;
+    if (filters.favorites_only) count++;
     return count;
   };
 
@@ -149,141 +163,149 @@ export const AllResults: React.FC = () => {
     result.analysis_type_details.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: colors.background }}>
-      <Header />
+  const sortedResults = [...filteredResults].sort((a, b) => {
+    if (sortOption === 'alpha') {
+      return a.analysis_name.localeCompare(b.analysis_name);
+    }
+    // date: newest first
+    return new Date(b.test_date).getTime() - new Date(a.test_date).getTime();
+  });
 
-      <Container
-        maxWidth="lg"
+  return (
+    <PageLayout
+      title="All Analysis Results"
+      description="View and manage all your health analysis results"
+    >
+      <Box
         sx={{
-          py: 4,
-          pt: 16, // Increased top padding to ensure content is below header
           transition: 'max-width 0.3s ease-in-out, margin 0.3s ease-in-out',
           maxWidth: detailModalOpen ? { xs: 'lg', sm: 'calc(100% - 450px)' } : 'lg',
-          margin: detailModalOpen ? { xs: '0 auto', sm: '0 auto 0 0' } : '0 auto',
+          mx: detailModalOpen ? { xs: 'auto', sm: 0 } : 'auto',
         }}
       >
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{
-            mb: 1,
-            color: colors.typography,
-            fontWeight: 700,
-          }}
-        >
-          All Analysis Results
-        </Typography>
-
-        <Typography
-          variant="body1"
-          sx={{
-            mb: 4,
-            color: colors.muted,
-          }}
-        >
-          View and manage all your health analysis results
-        </Typography>
-
         {error && (
           <Alert severity="error" sx={{ mb: 3 }}>
             {error}
           </Alert>
         )}
 
-        {/* Search and Controls */}
-        <Card sx={{ mb: 3 }}>
-          <CardContent>
-            <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} sm={6} md={4}>
-                <Search
-                  placeholder="Search analyses..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  size="medium"
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6} md={4}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Button
-                    variant="outlined"
-                    color="gray"
-                    startIcon={<Filter size={20} />}
-                    onClick={() => setFiltersModalOpen(true)}
-                  >
-                    Filters
-                    {getActiveFiltersCount() > 0 && (
-                      <Chip
-                        label={getActiveFiltersCount()}
-                        size="small"
-                        sx={{
-                          ml: 1,
-                          backgroundColor: colors.primary,
-                          color: 'white',
-                          fontSize: '0.75rem',
-                          height: 20,
-                          minWidth: 20,
-                        }}
-                      />
-                    )}
-                  </Button>
-                </Box>
-              </Grid>
-
-              <Grid item xs={12} sm={6} md={4}>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Typography variant="body1" sx={{ color: colors.muted }}>
-                    {filteredResults.length} analyses
-                  </Typography>
-                  <LayoutSwitch
-                    layout={layout}
-                    onLayoutChange={setLayout}
+        {/* Search and Controls - two-row layout without background/border */}
+        <Box sx={{ mb: 3 }}>
+          {/* First row: search + filters left, layout right */}
+          <Grid container spacing={2} alignItems="center">
+            <Grid item xs={12} md={6}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ flex: 1 }}>
+                  <Search
+                    placeholder="Search analyses..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onClear={() => setSearchTerm('')}
+                    size="medium"
                   />
                 </Box>
-              </Grid>
-            </Grid>
-
-            {/* Active Filters Chips */}
-            {getActiveFiltersCount() > 0 && (
-              <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {filters.analysis_type && (
-                  <Chip
-                    label={`Type: ${analysisTypes.find(t => t.id === filters.analysis_type)?.name || 'Unknown'}`}
-                    onDelete={() => setFilters(prev => ({ ...prev, analysis_type: undefined }))}
-                    size="small"
-                    sx={{
-                      backgroundColor: `${colors.primary}20`,
-                      color: colors.primary,
-                    }}
-                  />
-                )}
-                {filters.status && (
-                  <Chip
-                    label={`Status: ${filters.status.replace('_', ' ')}`}
-                    onDelete={() => setFilters(prev => ({ ...prev, status: undefined }))}
-                    size="small"
-                    sx={{
-                      backgroundColor: `${colors.primary}20`,
-                      color: colors.primary,
-                    }}
-                  />
-                )}
-                {filters.limit !== 50 && (
-                  <Chip
-                    label={`Limit: ${filters.limit}`}
-                    onDelete={() => setFilters(prev => ({ ...prev, limit: 50 }))}
-                    size="small"
-                    sx={{
-                      backgroundColor: `${colors.primary}20`,
-                      color: colors.primary,
-                    }}
-                  />
-                )}
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  startIcon={<Filter size={20} />}
+                  onClick={() => setFiltersModalOpen(true)}
+                  sx={{ minHeight: '48px' }}
+                >
+                  Filters
+                  {getActiveFiltersCount() > 0 && (
+                    <Chip
+                      label={getActiveFiltersCount()}
+                      size="small"
+                      sx={{
+                        ml: 1,
+                        backgroundColor: colors.primary,
+                        color: 'white',
+                        fontSize: '0.75rem',
+                        height: 20,
+                        minWidth: 20,
+                      }}
+                    />
+                  )}
+                </Button>
               </Box>
-            )}
-          </CardContent>
-        </Card>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                <LayoutSwitch
+                  layout={layout}
+                  onLayoutChange={setLayout}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+          {/* Second row: count left, sorting right (placeholder for future sorting) */}
+          <Grid container spacing={2} alignItems="center" sx={{ mt: 1 }}>
+            <Grid item xs={12} md={12}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
+                <Typography variant="body1" sx={{ color: colors.muted, fontWeight: 600 }}>
+                  {sortedResults.length} analyses
+                </Typography>
+                <Button variant="text" color="primary" onClick={handleOpenSortMenu}>
+                  Sorting
+                </Button>
+                <Menu anchorEl={sortAnchorEl} open={openSortMenu} onClose={handleCloseSortMenu}>
+                  <MenuItem selected={sortOption === 'alpha'} onClick={() => handleSelectSort('alpha')}>Alphabetical</MenuItem>
+                  <MenuItem selected={sortOption === 'date'} onClick={() => handleSelectSort('date')}>By date</MenuItem>
+                </Menu>
+              </Box>
+            </Grid>
+          </Grid>
+
+          {/* Active Filters Chips */}
+          {getActiveFiltersCount() > 0 && (
+            <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              {filters.analysis_type && (
+                <Chip
+                  label={`Type: ${analysisTypes.find(t => t.id === filters.analysis_type)?.name || 'Unknown'}`}
+                  onDelete={() => setFilters(prev => ({ ...prev, analysis_type: undefined }))}
+                  size="small"
+                  sx={{
+                    backgroundColor: `${colors.primary}20`,
+                    color: colors.primary,
+                  }}
+                />
+              )}
+              {filters.status && (
+                <Chip
+                  label={`Status: ${filters.status.replace('_', ' ')}`}
+                  onDelete={() => setFilters(prev => ({ ...prev, status: undefined }))}
+                  size="small"
+                  sx={{
+                    backgroundColor: `${colors.primary}20`,
+                    color: colors.primary,
+                  }}
+                />
+              )}
+              {filters.favorites_only && (
+                <Chip
+                  label={`Favorites only`}
+                  onDelete={() => setFilters(prev => ({ ...prev, favorites_only: undefined }))}
+                  size="small"
+                  sx={{
+                    backgroundColor: `${colors.primary}20`,
+                    color: colors.primary,
+                  }}
+                />
+              )}
+              {filters.limit !== 50 && (
+                <Chip
+                  label={`Limit: ${filters.limit}`}
+                  onDelete={() => setFilters(prev => ({ ...prev, limit: 50 }))}
+                  size="small"
+                  sx={{
+                    backgroundColor: `${colors.primary}20`,
+                    color: colors.primary,
+                  }}
+                />
+              )}
+            </Box>
+          )}
+        </Box>
 
         {loading ? (
           <SkeletonGrid count={8} layout={layout} />
@@ -380,7 +402,7 @@ export const AllResults: React.FC = () => {
           />
         )}
 
-      </Container>
-    </Box>
+      </Box>
+    </PageLayout>
   );
 };

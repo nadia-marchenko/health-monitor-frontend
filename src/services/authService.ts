@@ -45,4 +45,30 @@ export const authService = {
     const response = await api.get(API_ENDPOINTS.AUTH.HEALTH);
     return response.data;
   },
+
+  getCsrf: async (): Promise<void> => {
+    await api.get(API_ENDPOINTS.AUTH.CSRF);
+  },
+
+  deleteAccount: async (password?: string): Promise<void> => {
+    // Ensure CSRF cookie exists before destructive action
+    await api.get(API_ENDPOINTS.AUTH.CSRF);
+
+    try {
+      if (typeof password === 'string' && password.length > 0) {
+        await api.post(API_ENDPOINTS.AUTH.DELETE_ACCOUNT, { password });
+      } else {
+        await api.delete(API_ENDPOINTS.AUTH.DELETE_ACCOUNT);
+      }
+    } catch (err: any) {
+      // Some backends may return 400 despite successful deletion
+      const status = err?.response?.status;
+      const data = err?.response?.data;
+      const message = data?.message || data?.detail || '';
+      if (status === 400 && typeof message === 'string' && message.toLowerCase().includes('deleted')) {
+        return;
+      }
+      throw err;
+    }
+  },
 };

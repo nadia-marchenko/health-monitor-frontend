@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
     PROFILE: '/api/auth/profile/',
     CHANGE_PASSWORD: '/api/auth/change-password/',
     CSRF: '/api/auth/csrf/',
+    DELETE_ACCOUNT: '/api/auth/delete-account/',
     HEALTH: '/api/auth/health/',
   },
   HEALTH_ANALYSIS: {
