@@ -50,7 +50,8 @@ export const Header: React.FC<HeaderProps> = ({ rightInset = 0 }) => {
       position="fixed"
       sx={{
         backgroundColor: colors.white,
-        boxShadow: '0 1px 7px rgba(0, 0, 0, 0.1)',
+        borderBottom: `1px solid ${colors.gray[200]}`,
+        boxShadow: 'none',
         zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >
