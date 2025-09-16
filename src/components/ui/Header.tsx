@@ -17,7 +17,11 @@ import { Button } from './Button';
 import { PATHS, NAVIGATION_ITEMS } from '../../config/paths';
 // Logo import - using public path
 
-export const Header: React.FC = () => {
+export interface HeaderProps {
+  rightInset?: number;
+}
+
+export const Header: React.FC<HeaderProps> = ({ rightInset = 0 }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

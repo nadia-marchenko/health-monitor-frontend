@@ -175,14 +175,19 @@ export const AllResults: React.FC = () => {
     <PageLayout
       title="All Analysis Results"
       description="View and manage all your health analysis results"
+      maxWidth={false}
+      contentSx={{
+        transition: 'padding-right 0.3s ease-in-out',
+        pr: detailModalOpen ? { xs: 0, sm: '460px' } : 0,
+      }}
+      headerRightInset={detailModalOpen ? 460 : 0}
+      contentInnerSx={{
+        transition: 'max-width 0.3s ease-in-out, margin 0.3s ease-in-out',
+        maxWidth: detailModalOpen ? '100%' : '1200px',
+        mx: 'auto',
+      }}
     >
-      <Box
-        sx={{
-          transition: 'max-width 0.3s ease-in-out, margin 0.3s ease-in-out',
-          maxWidth: detailModalOpen ? { xs: 'lg', sm: 'calc(100% - 450px)' } : 'lg',
-          mx: detailModalOpen ? { xs: 'auto', sm: 0 } : 'auto',
-        }}
-      >
+      <Box>
         {error && (
           <Alert severity="error" sx={{ mb: 3 }}>
             {error}
