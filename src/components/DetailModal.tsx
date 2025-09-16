@@ -25,6 +25,7 @@ interface DetailModalProps {
     direction: 'up' | 'down' | 'stable';
   } | null;
   onAddData?: () => void;
+  onDataAdded?: () => void;
 }
 
 export const DetailModal: React.FC<DetailModalProps> = ({
@@ -34,6 +35,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   analysisType,
   trendData,
   onAddData,
+  onDataAdded,
 }) => {
   const trendRef = useRef<TotalAnalysisTrendRef>(null);
   const isWithinReferenceRange = () => {
@@ -160,6 +162,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 analysisTypeId={result.analysis_type_details.id}
                 analysisName={result.analysis_name}
                 analysisType={analysisType}
+                onDataAdded={onDataAdded}
               />
             </Box>
 

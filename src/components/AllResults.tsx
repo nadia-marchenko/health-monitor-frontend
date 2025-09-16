@@ -82,7 +82,7 @@ export const AllResults: React.FC = () => {
     }
   };
 
-  const loadResults = useCallback(async (setLoadingState = true) => {
+  const loadResults = useCallback(async (setLoadingState = true): Promise<AnalysisResult[]> => {
     if (setLoadingState) {
       setLoading(true);
     }
@@ -91,6 +91,7 @@ export const AllResults: React.FC = () => {
     try {
       const response = await healthService.getLatestAnalysisResults(filters);
       setResults(response.analysis_results);
+      return response.analysis_results;
     } catch (error) {
       setError('Failed to load analysis results');
       console.error('Error loading results:', error);
@@ -404,6 +405,17 @@ export const AllResults: React.FC = () => {
             analysisType={selectedAnalysisType}
             trendData={selectedTrendData}
             onAddData={() => { }}
+            onDataAdded={async () => {
+              try {
+                const latest = await loadResults(false);
+                const match = latest.find(r => r.analysis_type_details.id === selectedResult.analysis_type_details.id);
+                if (match) {
+                  setSelectedResult(match);
+                }
+              } catch (e) {
+                // ignore; errors handled in loadResults
+              }
+            }}
           />
         )}
 

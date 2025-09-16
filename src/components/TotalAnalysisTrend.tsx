@@ -14,6 +14,7 @@ import { healthService } from '../services/healthService';
 import { AnalysisHistory } from '../types/health';
 import { Input } from './ui/Input';
 import { Button } from './ui/Button';
+import { toast } from './ui/Toast';
 
 interface TotalAnalysisTrendProps {
   analysisTypeId: number;
@@ -25,6 +26,7 @@ interface TotalAnalysisTrendProps {
     reference_range_min?: number;
     reference_range_max?: number;
   };
+  onDataAdded?: () => void;
 }
 
 export interface TotalAnalysisTrendRef {
@@ -35,6 +37,7 @@ export const TotalAnalysisTrend = forwardRef<TotalAnalysisTrendRef, TotalAnalysi
   analysisTypeId,
   analysisName,
   analysisType,
+  onDataAdded,
 }, ref) => {
   const [chartData, setChartData] = useState<AnalysisHistory | null>(null);
   const [chartLoading, setChartLoading] = useState(false);
@@ -79,8 +82,13 @@ export const TotalAnalysisTrend = forwardRef<TotalAnalysisTrendRef, TotalAnalysi
         unit: analysisType?.standard_unit || 'mg/dL',
         test_date: newDate,
         notes: 'Manually added data point',
+        analysis_name: analysisName,
       });
 
+      toast.success('Data point added');
+      if (onDataAdded) {
+        onDataAdded();
+      }
       setAddDataModalOpen(false);
       setNewValue('');
       setNewDate(new Date().toISOString().split('T')[0]);
@@ -89,6 +97,7 @@ export const TotalAnalysisTrend = forwardRef<TotalAnalysisTrendRef, TotalAnalysi
       loadChartData();
     } catch (error) {
       setError('Failed to add data point');
+      toast.error('Failed to add data point');
       console.error('Error adding manual data:', error);
     } finally {
       setAddingData(false);

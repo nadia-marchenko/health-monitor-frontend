@@ -177,6 +177,8 @@ export const healthService = {
     unit: string;
     test_date: string;
     notes?: string;
+    // Preserve the original analysis name when adding data from Detail Modal
+    analysis_name?: string;
   }): Promise<{
     message: string;
     analysis_result: any;
