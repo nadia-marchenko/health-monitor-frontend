@@ -6,12 +6,18 @@ import {
   CardContent,
   IconButton,
   Chip,
+  Menu,
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button as MuiButton,
 } from '@mui/material';
 import {
   TrendingUp,
   TrendingDown,
   Minus,
-  Eye,
   Pill,
   Droplets,
   Heart,
@@ -20,16 +26,23 @@ import {
   Brain,
   Stethoscope,
   Star,
+  MoreVertical,
+  Edit3,
+  Trash2,
 } from 'lucide-react';
 import { colors } from '../config/colors';
 import { AnalysisResult, AnalysisType } from '../types/health';
 import { healthService } from '../services/healthService';
+import { AnalysisForm, AnalysisFormValues } from './forms/AnalysisForm';
+import { toast } from './ui/Toast';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 
 interface AnalysisCardProps {
   result: AnalysisResult;
   analysisType?: AnalysisType;
   onOpenDetail: (result: AnalysisResult, analysisType?: AnalysisType, trendData?: any) => void;
   layout?: 'single' | 'double';
+  onChanged?: () => void;
 }
 
 export const AnalysisCard: React.FC<AnalysisCardProps> = ({
@@ -37,6 +50,7 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
   analysisType,
   onOpenDetail,
   layout = 'single',
+  onChanged,
 }) => {
   const [trendData, setTrendData] = useState<{
     percentageChange: number;
@@ -44,6 +58,10 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
   } | null>(null);
   const [trendLoading, setTrendLoading] = useState(false);
   const [isFavorite, setIsFavorite] = useState<boolean>(!!result.is_favorite);
+  const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toggleFavorite = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -86,6 +104,7 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
 
     fetchTrendData();
   }, [result.analysis_type_details.id]);
+
   const getAnalysisIcon = (analysisName: string) => {
     const name = analysisName.toLowerCase();
     if (name.includes('cholesterol') || name.includes('lipid')) return <Heart size={20} />;
@@ -123,6 +142,59 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
   };
 
   const withinRange = isWithinReferenceRange();
+
+  const openMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setMenuAnchorEl(e.currentTarget);
+  };
+  const closeMenu = () => setMenuAnchorEl(null);
+
+  const handleOpenEdit = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    closeMenu();
+    setIsEditOpen(true);
+  };
+  const handleOpenDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    closeMenu();
+    setIsDeleteOpen(true);
+  };
+
+  const handleSubmitEdit = async (values: AnalysisFormValues) => {
+    try {
+      setIsSubmitting(true);
+      await healthService.updateAnalysisResult(result.id, {
+        analysis_name: values.analysis_name,
+        analysis_type_id: values.analysis_type_id!,
+        value: parseFloat(String(values.value)),
+        unit: values.unit,
+        reference_range: values.reference_range,
+        test_date: values.test_date,
+        notes: values.notes,
+      });
+      toast.success('Analysis updated');
+      setIsEditOpen(false);
+      onChanged && onChanged();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to update');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      setIsSubmitting(true);
+      await healthService.deleteAnalysisResult(result.id);
+      toast.success('Analysis deleted');
+      setIsDeleteOpen(false);
+      onChanged && onChanged();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to delete');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <Card
@@ -178,19 +250,20 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
             </IconButton>
             <IconButton
               size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenDetail(result, analysisType, trendData);
-              }}
-              sx={{
-                color: colors.primary,
-                '&:hover': {
-                  backgroundColor: `${colors.primary}10`,
-                }
-              }}
+              onClick={openMenu}
+              sx={{ color: colors.gray[600], '&:hover': { backgroundColor: `${colors.gray[100]}` } }}
+              aria-label="More actions"
             >
-              <Eye size={20} />
+              <MoreVertical size={20} />
             </IconButton>
+            <Menu anchorEl={menuAnchorEl} open={Boolean(menuAnchorEl)} onClose={closeMenu} onClick={(e) => e.stopPropagation()}>
+              <MenuItem onClick={handleOpenEdit}>
+                <Edit3 size={16} style={{ marginRight: 8 }} /> Edit
+              </MenuItem>
+              <MenuItem onClick={handleOpenDelete} sx={{ color: colors.error }}>
+                <Trash2 size={16} style={{ marginRight: 8 }} /> Delete
+              </MenuItem>
+            </Menu>
           </Box>
         </Box>
 
@@ -241,6 +314,47 @@ export const AnalysisCard: React.FC<AnalysisCardProps> = ({
           </Typography>
         )}
       </CardContent>
+      {/* Edit Modal */}
+      <Dialog open={isEditOpen} onClose={() => setIsEditOpen(false)} onClick={(e) => e.stopPropagation()} fullWidth maxWidth="sm">
+        <DialogTitle>Edit Analysis</DialogTitle>
+        <DialogContent sx={{
+          p: 3,
+          '&.MuiDialogContent-root': {
+            paddingTop: '24px !important',
+            paddingBottom: '24px !important',
+            paddingLeft: '24px !important',
+            paddingRight: '24px !important'
+          }
+        }}>
+          <AnalysisForm
+            initialValues={{
+              analysis_name: result.analysis_name,
+              value: result.value,
+              unit: result.unit,
+              reference_range: result.reference_range,
+              test_date: result.test_date?.slice(0, 10),
+              notes: '',
+              analysis_type_id: result.analysis_type_details.id,
+            }}
+            onSubmit={handleSubmitEdit}
+            onCancel={() => setIsEditOpen(false)}
+            submitLabel={isSubmitting ? 'Saving...' : 'Save'}
+            cancelLabel="Cancel"
+            disabled={isSubmitting}
+          />
+        </DialogContent>
+      </Dialog>
+      {/* Delete Confirm */}
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title="Delete analysis?"
+        description="This action cannot be undone."
+        confirmLabel={isSubmitting ? 'Deleting...' : 'Delete'}
+        cancelLabel="Cancel"
+        loading={isSubmitting}
+      />
     </Card>
   );
 };

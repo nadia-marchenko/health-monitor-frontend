@@ -119,6 +119,33 @@ export const healthService = {
     return response.data;
   },
 
+  // CRUD for individual analysis result
+  getAnalysisResult: async (resultId: number) => {
+    const response = await api.get(`${HEALTH_ANALYSIS_BASE_URL}/results/${resultId}/`);
+    return response.data;
+  },
+
+  updateAnalysisResult: async (
+    resultId: number,
+    data: Partial<{
+      analysis_name: string;
+      analysis_type_id: number;
+      value: number;
+      unit: string;
+      reference_range: string;
+      test_date: string;
+      notes: string;
+    }>
+  ): Promise<{ message: string }> => {
+    const response = await api.patch(`${HEALTH_ANALYSIS_BASE_URL}/results/${resultId}/`, data);
+    return response.data;
+  },
+
+  deleteAnalysisResult: async (resultId: number): Promise<{ message: string }> => {
+    const response = await api.delete(`${HEALTH_ANALYSIS_BASE_URL}/results/${resultId}/`);
+    return response.data;
+  },
+
   // Get latest results only (one per analysis type)
   getLatestAnalysisResults: async (filters: HealthAnalysisFilters = {}): Promise<AnalysisResultsResponse> => {
     const params = new URLSearchParams();

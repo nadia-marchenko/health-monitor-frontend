@@ -338,6 +338,11 @@ export const AllResults: React.FC = () => {
                         analysisType={analysisType}
                         onOpenDetail={handleOpenDetail}
                         layout={layout}
+                        onChanged={async () => {
+                          try {
+                            await loadResults(false);
+                          } catch { }
+                        }}
                       />
                     </Grid>
                   );
