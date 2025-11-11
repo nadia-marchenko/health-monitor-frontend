@@ -12,11 +12,13 @@ import {
   DialogContent,
   DialogActions,
   Chip,
+  Select,
+  MenuItem,
+  FormControl,
 } from '@mui/material';
 import {
   Filter,
 } from 'lucide-react';
-import { Menu, MenuItem } from '@mui/material';
 import { PageLayout } from './ui/PageLayout';
 import { LayoutSwitch } from './ui/LayoutSwitch';
 import { SkeletonGrid } from './ui/SkeletonGrid';
@@ -52,6 +54,8 @@ export const AllResults: React.FC = () => {
     status: undefined,
     limit: 50,
     favorites_only: undefined,
+    sort_by: 'test_date',
+    sort_order: 'desc',
   });
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -61,16 +65,6 @@ export const AllResults: React.FC = () => {
   // Filters modal state
   const [filtersModalOpen, setFiltersModalOpen] = useState(false);
 
-  // Sorting
-  const [sortAnchorEl, setSortAnchorEl] = useState<null | HTMLElement>(null);
-  const [sortOption, setSortOption] = useState<'alpha' | 'date'>('date');
-  const openSortMenu = Boolean(sortAnchorEl);
-  const handleOpenSortMenu = (event: React.MouseEvent<HTMLButtonElement>) => setSortAnchorEl(event.currentTarget);
-  const handleCloseSortMenu = () => setSortAnchorEl(null);
-  const handleSelectSort = (option: 'alpha' | 'date') => {
-    setSortOption(option);
-    handleCloseSortMenu();
-  };
 
   const loadAnalysisTypes = async () => {
     try {
@@ -137,6 +131,37 @@ export const AllResults: React.FC = () => {
     return count;
   };
 
+  const getSortingDisplayText = () => {
+    const sortBy = filters.sort_by || 'test_date';
+    const sortOrder = filters.sort_order || 'desc';
+
+    if (sortBy === 'test_date' && sortOrder === 'desc') {
+      return 'by newest';
+    } else if (sortBy === 'test_date' && sortOrder === 'asc') {
+      return 'by oldest';
+    } else if (sortBy === 'created_at' && sortOrder === 'desc') {
+      return 'by newest entry';
+    } else if (sortBy === 'created_at' && sortOrder === 'asc') {
+      return 'by oldest entry';
+    }
+    return 'by newest';
+  };
+
+  const handleSortingChange = (value: string) => {
+    const [sortBy, sortOrder] = value.split('-') as ['test_date' | 'created_at', 'asc' | 'desc'];
+    setFilters(prev => ({
+      ...prev,
+      sort_by: sortBy,
+      sort_order: sortOrder,
+    }));
+  };
+
+  const getCurrentSortValue = () => {
+    const sortBy = filters.sort_by || 'test_date';
+    const sortOrder = filters.sort_order || 'desc';
+    return `${sortBy}-${sortOrder}`;
+  };
+
   const handleOpenDetail = (result: AnalysisResult, analysisType?: AnalysisType, trendData?: any) => {
     setSelectedResult(result);
     setSelectedAnalysisType(analysisType);
@@ -163,14 +188,6 @@ export const AllResults: React.FC = () => {
     result.analysis_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.analysis_type_details.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const sortedResults = [...filteredResults].sort((a, b) => {
-    if (sortOption === 'alpha') {
-      return a.analysis_name.localeCompare(b.analysis_name);
-    }
-    // date: newest first
-    return new Date(b.test_date).getTime() - new Date(a.test_date).getTime();
-  });
 
   return (
     <PageLayout
@@ -249,15 +266,41 @@ export const AllResults: React.FC = () => {
             <Grid item xs={12} md={12}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
                 <Typography variant="body1" sx={{ color: colors.muted, fontWeight: 600 }}>
-                  {sortedResults.length} analyses
+                  {filteredResults.length} analyses
                 </Typography>
-                <Button variant="text" color="primary" onClick={handleOpenSortMenu}>
-                  Sorting
-                </Button>
-                <Menu anchorEl={sortAnchorEl} open={openSortMenu} onClose={handleCloseSortMenu}>
-                  <MenuItem selected={sortOption === 'alpha'} onClick={() => handleSelectSort('alpha')}>Alphabetical</MenuItem>
-                  <MenuItem selected={sortOption === 'date'} onClick={() => handleSelectSort('date')}>By date</MenuItem>
-                </Menu>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="body2" sx={{ color: colors.muted }}>
+                    Sorting:
+                  </Typography>
+                  <FormControl size="small" sx={{ minWidth: 160 }}>
+                    <Select
+                      value={getCurrentSortValue()}
+                      onChange={(e) => handleSortingChange(e.target.value)}
+                      sx={{
+                        '& .MuiSelect-select': {
+                          py: 0.5,
+                          fontSize: '0.875rem',
+                          textDecoration: 'underline',
+                          color: colors.primary,
+                        },
+                        '& .MuiOutlinedInput-notchedOutline': {
+                          border: 'none',
+                        },
+                        '&:hover .MuiOutlinedInput-notchedOutline': {
+                          border: 'none',
+                        },
+                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                          border: 'none',
+                        },
+                      }}
+                    >
+                      <MenuItem value="test_date-desc">by newest</MenuItem>
+                      <MenuItem value="test_date-asc">by oldest</MenuItem>
+                      <MenuItem value="created_at-desc">by newest entry</MenuItem>
+                      <MenuItem value="created_at-asc">by oldest entry</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Box>
               </Box>
             </Grid>
           </Grid>

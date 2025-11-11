@@ -44,6 +44,8 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
       status: undefined,
       limit: 50,
       favorites_only: undefined,
+      sort_by: 'test_date',
+      sort_order: 'desc',
     });
   };
 

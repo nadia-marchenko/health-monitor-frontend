@@ -162,6 +162,12 @@ export const healthService = {
     if (typeof filters.favorites_only !== 'undefined') {
       params.append('favorites_only', String(filters.favorites_only ? 1 : 0));
     }
+    if (filters.sort_by) {
+      params.append('sort_by', filters.sort_by);
+    }
+    if (filters.sort_order) {
+      params.append('sort_order', filters.sort_order);
+    }
 
     const url = `${HEALTH_ANALYSIS_BASE_URL}/results/latest/${params.toString() ? `?${params.toString()}` : ''}`;
     const response = await api.get(url);

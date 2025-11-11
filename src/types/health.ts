@@ -150,6 +150,8 @@ export interface HealthAnalysisFilters {
   status?: 'verified' | 'needs_review' | 'pending';
   limit?: number;
   favorites_only?: boolean;
+  sort_by?: 'test_date' | 'created_at';
+  sort_order?: 'asc' | 'desc';
 }
 
 export interface ParsedAnalysisData {
